@@ -1,0 +1,69 @@
+{
+    "blocks": [
+        {
+            "id": "intake_order",
+            "fields": [
+                {
+                    "label": "Тип",
+                    "value": 1,
+                    "id": "intake_type",
+                    "param_name": "intake_type",
+                    "type": "switch"
+                },
+                {
+                    "label": "Метрика",
+                    "id": "metric",
+                    "min_items": 1,
+                    "param_name": "metric",
+                    "value": [
+                        "47"
+                    ],
+                    "type": "multiselect"
+                },
+                {
+                    "label": "Логин",
+                    "param_name": "login",
+                    "id": "login",
+                    "value": null,
+                    "type": "multilogin"
+                },
+                {
+                    "label": "Договор",
+                    "param_name": "contract",
+                    "id": "contract",
+                    "value": null,
+                    "type": "multistring"
+                },
+                {
+                    "label": "Тег",
+                    "param_name": "tag",
+                    "id": "tag",
+                    "value": null,
+                    "type": "multiint"
+                },
+                {
+                    "label": "Clid",
+                    "param_name": "clid",
+                    "id": "clid",
+                    "value": null,
+                    "type": "multiint"
+                },
+                {
+                    "label": "Период",
+                    "param_name": "period",
+                    "id": "period",
+                    "value": "2023.10.21–2023.10.23",
+                    "type": "multidaterange"
+                },
+                {
+                    "label": "Вспомогательный перезабор для заморозки",
+                    "param_name": null,
+                    "id": "is_freeze_helper",
+                    "value": null,
+                    "type": "checkbox"
+                }
+            ],
+            "label": null
+        }
+    ]
+}

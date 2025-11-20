@@ -1,0 +1,315 @@
+any:
+  common_cmd_line: &common_cmd_line |
+    cd games/qa/qa_tests
+    pip3 install -r requirements.txt
+    GAMES_EXP_PARAM="--games_exp=${not_null(flow-vars.games_exps, '')}" && [[ "${not_null(flow-vars.games_exps, '')}" == '' ]] && GAMES_EXP_PARAM=''
+    EXACT_TESTS_PARAM="${not_null(flow-vars.exact_tests, '')}" && [[ "${not_null(flow-vars.exact_tests, '')}" == '' ]] && EXACT_TESTS_PARAM=''
+    TESTCOP_SKIP_PARAM=${not_null(flow-vars.testcop_skip, false) == `true` && '--testcop_skip=True' || ''}
+    TESTCOP_PUBLISH_PARAM=${not_null(flow-vars.testcop_publish, false) == `true` && '--testcop_publish=True' || ''}
+    CUSTOM_URL_PARAM="--custom_url=${not_null(flow-vars.custom_url, '')}" && [[ "${not_null(flow-vars.custom_url, '')}" == '' ]] && CUSTOM_URL_PARAM=''
+    FILTER_ARGS=""
+    [[ "${not_null(flow-vars.platform)}" == "mobile" || "${not_null(flow-vars.platform)}" == "desktop" ]] && FILTER_ARGS="-m ${not_null(flow-vars.platform)}"
+    echo $GAMES_EXP_PARAM
+    echo $EXACT_TESTS_PARAM
+    echo $TESTCOP_SKIP_PARAM
+    echo $TESTCOP_PUBLISH_PARAM
+    echo $CUSTOM_URL_PARAM
+    echo $FILTER_ARGS
+    pytest -v $EXACT_TESTS_PARAM --games_service=$GAMES_SERVICE --games_env=${flow-vars.stage} $GAMES_EXP_PARAM $FILTER_ARGS $CUSTOM_URL_PARAM --api_token=$AT_API_TOKEN --api_token_testing=$AT_API_TOKEN_TESTING --sw-oauth=$ROBOT_SW_OAUTH --crowd_pwd=$ROBOT_PASSWORD --testcop_oauth=$TESTCOP_OAUTH --alluredir=$RESULT_RESOURCES_PATH/allure-results --reruns=1 -n=$DYN_PARALLEL --dist loadgroup $TESTCOP_SKIP_PARAM $TESTCOP_PUBLISH_PARAM --enable_headless=$ENABLE_HEADLESS
+    exit_code=$?
+    mkdir $RESULT_RESOURCES_PATH/allure-report
+    allure generate $RESULT_RESOURCES_PATH/allure-results -o $RESULT_RESOURCES_PATH/allure-report
+    if ${not_null(flow-vars.testcop_publish, `false`)}; then
+    echo "{\"id\":\"testcop-badge\", \"module\":\"TESTCOP\", \"url\":\"https://testcop.si.yandex-team.ru/task/$SANDBOX_TASK_ID\", \"text\":\"Testcop report\", \"status\": \"SUCCESSFUL\"}" > "$RESULT_BADGES_PATH/testcop-badge";
+    fi
+    python utilities/ci/parse_allure_case.py --resource=$RESULT_RESOURCES_PATH/ --report=allure-report --games_service=$GAMES_SERVICE
+    [ $exit_code -eq 0 ] && echo "Exit code $exit_code" || exit $exit_code
+
+  common_cmd_line_small: &common_cmd_line_small |
+    cd games/qa/qa_tests
+    pip3 install -r requirements.txt
+    GAMES_EXP_PARAM="--games_exp=${not_null(flow-vars.games_exps, '')}" && [[ "${not_null(flow-vars.games_exps, '')}" == '' ]] && GAMES_EXP_PARAM=''
+    EXACT_TESTS_PARAM="${not_null(flow-vars.exact_tests, '')}" && [[ "${not_null(flow-vars.exact_tests, '')}" == '' ]] && EXACT_TESTS_PARAM=''
+    TESTCOP_SKIP_PARAM=${not_null(flow-vars.testcop_skip, false) == `true` && '--testcop_skip=True' || ''}
+    TESTCOP_PUBLISH_PARAM=${not_null(flow-vars.testcop_publish, false) == `true` && '--testcop_publish=True' || ''}
+    CUSTOM_URL_PARAM="--custom_url=${not_null(flow-vars.custom_url, '')}" && [[ "${not_null(flow-vars.custom_url, '')}" == '' ]] && CUSTOM_URL_PARAM=''
+    FILTER_ARGS=""
+    [[ "${not_null(flow-vars.platform)}" == "mobile" || "${not_null(flow-vars.platform)}" == "desktop" ]] && FILTER_ARGS="-m ${not_null(flow-vars.platform)}"
+    echo $GAMES_EXP_PARAM
+    echo $EXACT_TESTS_PARAM
+    echo $TESTCOP_SKIP_PARAM
+    echo $TESTCOP_PUBLISH_PARAM
+    echo $CUSTOM_URL_PARAM
+    echo $FILTER_ARGS
+    pytest -v $EXACT_TESTS_PARAM --games_service=$GAMES_SERVICE --games_env=${flow-vars.stage} $GAMES_EXP_PARAM $FILTER_ARGS $CUSTOM_URL_PARAM --api_token=$AT_API_TOKEN --api_token_testing=$AT_API_TOKEN_TESTING --sw-oauth=$ROBOT_SW_OAUTH --crowd_pwd=$ROBOT_PASSWORD --testcop_oauth=$TESTCOP_OAUTH --alluredir=$RESULT_RESOURCES_PATH/allure-results --reruns=1 -n=$DYN_PARALLEL_SMALL --dist loadgroup $TESTCOP_SKIP_PARAM $TESTCOP_PUBLISH_PARAM --enable_headless=$ENABLE_HEADLESS
+    exit_code=$?
+    mkdir $RESULT_RESOURCES_PATH/allure-report
+    allure generate $RESULT_RESOURCES_PATH/allure-results -o $RESULT_RESOURCES_PATH/allure-report
+    if ${not_null(flow-vars.testcop_publish, `false`)}; then
+    echo "{\"id\":\"testcop-badge\", \"module\":\"TESTCOP\", \"url\":\"https://testcop.si.yandex-team.ru/task/$SANDBOX_TASK_ID\", \"text\":\"Testcop report\", \"status\": \"SUCCESSFUL\"}" > "$RESULT_BADGES_PATH/testcop-badge";
+    fi
+    python utilities/ci/parse_allure_case.py --resource=$RESULT_RESOURCES_PATH/ --report=allure-report --games_service=$GAMES_SERVICE
+    [ $exit_code -eq 0 ] && echo "Exit code $exit_code" || exit $exit_code
+
+  common_cmd_line_proxy_small: &common_cmd_line_proxy_small |
+    cd games/qa/qa_tests
+    pip3 install -r requirements.txt
+    GAMES_EXP_PARAM="--games_exp=${not_null(flow-vars.games_exps, '')}" && [[ "${not_null(flow-vars.games_exps, '')}" == '' ]] && GAMES_EXP_PARAM=''
+    CROWD_WEBAUTH_PARAM="--crowd_webauth_token=${not_null(flow-vars.proxy.crowd_webauth_token, '')}" && [[ "${not_null(flow-vars.proxy.crowd_webauth_token, '')}" == '' ]] && CROWD_WEBAUTH_PARAM=''
+    EXACT_TESTS_PARAM="${not_null(flow-vars.proxy.exact_tests_proxy, '')}" && [[ "${not_null(flow-vars.proxy.exact_tests_proxy, '')}" == '' ]] && EXACT_TESTS_PARAM=''
+    TESTCOP_SKIP_PARAM=${not_null(flow-vars.testcop_skip, false) == `true` && '--testcop_skip=True' || ''}
+    TESTCOP_PUBLISH_PARAM=${not_null(flow-vars.testcop_publish, false) == `true` && '--testcop_publish=True' || ''}
+    CUSTOM_URL_PARAM="--custom_url=${not_null(flow-vars.custom_url, '')}" && [[ "${not_null(flow-vars.custom_url, '')}" == '' ]] && CUSTOM_URL_PARAM=''
+    FILTER_ARGS=""
+    [[ "${not_null(flow-vars.platform)}" == "mobile" || "${not_null(flow-vars.platform)}" == "desktop" ]] && FILTER_ARGS="-m ${not_null(flow-vars.platform)}"
+    echo $GAMES_EXP_PARAM
+    echo $EXACT_TESTS_PARAM
+    echo $TESTCOP_SKIP_PARAM
+    echo $TESTCOP_PUBLISH_PARAM
+    echo $CUSTOM_URL_PARAM
+    echo $EXACT_TESTS_PARAM
+    echo $FILTER_ARGS
+    pytest -v $EXACT_TESTS_PARAM $FILTER_ARGS --games_service=$GAMES_SERVICE --games_env=${flow-vars.stage} $GAMES_EXP_PARAM $CUSTOM_URL_PARAM --api_token=$AT_API_TOKEN --api_token_testing=$AT_API_TOKEN_TESTING --sw-oauth=$ROBOT_SW_OAUTH --crowd_pwd=$ROBOT_PASSWORD --testcop_oauth=$TESTCOP_OAUTH --alluredir=$RESULT_RESOURCES_PATH/allure-results --reruns=1 -n=$DYN_PARALLEL_SMALL --dist loadgroup $TESTCOP_SKIP_PARAM $TESTCOP_PUBLISH_PARAM --animals_proxy_port=${flow-vars.proxy.proxy_port} --tvm_secret=$TVM_SECRET $CROWD_WEBAUTH_PARAM --enable_headless=$ENABLE_HEADLESS
+    exit_code=$?
+    mkdir $RESULT_RESOURCES_PATH/allure-report
+    allure generate $RESULT_RESOURCES_PATH/allure-results -o $RESULT_RESOURCES_PATH/allure-report
+    if ${not_null(flow-vars.testcop_publish, `false`)}; then
+    echo "{\"id\":\"testcop-badge\", \"module\":\"TESTCOP\", \"url\":\"https://testcop.si.yandex-team.ru/task/$SANDBOX_TASK_ID\", \"text\":\"Testcop report\", \"status\": \"SUCCESSFUL\"}" > "$RESULT_BADGES_PATH/testcop-badge";
+    fi
+    python utilities/ci/parse_allure_case.py --resource=$RESULT_RESOURCES_PATH/ --report=allure-report --games_service=$GAMES_SERVICE
+    [ $exit_code -eq 0 ] && echo "Exit code $exit_code" || exit $exit_code
+
+  extra_attach_failed_cases: &extra_attach_failed_cases
+    result_resources:
+      - path: 'cases.txt'
+        description: 'Failed cases'
+        type: OTHER_RESOURCE
+        compression_type: none
+        optional: true
+        ci_badge: true
+    direct_output_links: true
+
+jobs:
+  all_games_stage:
+    title: 'Run Games'
+    task: common/misc/run_command
+    if: ${flow-vars.run_all_tests}
+    requirements:
+      sandbox:
+        semaphores:
+          acquires:
+            - name: ${((flow-vars.exact_tests == '') && 'GAMES_AUTO_FULL_SEMAPHORE') || ('GAMES_AUTO_MEDIUM_SEMAPHORE')}
+    input:
+      config:
+        environment_variables_map:
+          GAMES_SERVICE: 'yandex'
+        cmd_line: *common_cmd_line
+        <<: *extra_attach_failed_cases
+
+  all_playhop_stage:
+    title: 'Run Playhop'
+    task: common/misc/run_command
+    if: ${flow-vars.run_all_tests}
+    requirements:
+      sandbox:
+        semaphores:
+          acquires:
+            - name: ${((flow-vars.exact_tests == '') && 'GAMES_AUTO_FULL_SEMAPHORE') || ('GAMES_AUTO_MEDIUM_SEMAPHORE')}
+    input:
+      config:
+        environment_variables_map:
+          GAMES_SERVICE: 'playhop'
+        cmd_line: *common_cmd_line
+        <<: *extra_attach_failed_cases
+
+  all_awg_stage:
+    title: 'Run AWG'
+    task: common/misc/run_command
+    if: ${flow-vars.extra_domains.domains[?contains(@, 'allwebgames')] && not_null(flow-vars.run_all_tests, false) == `true`}
+    requirements:
+      sandbox:
+        semaphores:
+          acquires:
+            - name: ${((flow-vars.exact_tests == '') && 'GAMES_AUTO_FULL_SEMAPHORE') || ('GAMES_AUTO_MEDIUM_SEMAPHORE')}
+    input:
+      config:
+        environment_variables_map:
+          GAMES_SERVICE: 'allwebgames'
+        cmd_line: *common_cmd_line
+        <<: *extra_attach_failed_cases
+
+  all_gametok_stage:
+    title: 'Run Gametok'
+    task: common/misc/run_command
+    if: ${flow-vars.extra_domains.domains[?contains(@, 'gametok')] && not_null(flow-vars.run_all_tests, false) == `true`}
+    requirements:
+      sandbox:
+        semaphores:
+          acquires:
+            - name: 'GAMES_AUTO_MEDIUM_SEMAPHORE'
+    input:
+      config:
+        environment_variables_map:
+          GAMES_SERVICE: 'gametok'
+        cmd_line: *common_cmd_line_small
+        <<: *extra_attach_failed_cases
+
+  all_wowspiele_stage:
+    title: 'Run WowSpiele'
+    task: common/misc/run_command
+    if: ${flow-vars.extra_domains.domains[?contains(@, 'wowspiele')] && not_null(flow-vars.run_all_tests, false) == `true`}
+    requirements:
+      sandbox:
+        semaphores:
+          acquires:
+            - name: ${((flow-vars.exact_tests == '') && 'GAMES_AUTO_FULL_SEMAPHORE') || ('GAMES_AUTO_MEDIUM_SEMAPHORE')}
+    input:
+      config:
+        environment_variables_map:
+          GAMES_SERVICE: 'wowspiele'
+        cmd_line: *common_cmd_line
+        <<: *extra_attach_failed_cases
+
+  all_juegocasa_stage:
+    title: 'Run JuegoCasa'
+    task: common/misc/run_command
+    if: ${flow-vars.extra_domains.domains[?contains(@, 'juegocasa')] && not_null(flow-vars.run_all_tests, false) == `true`}
+    requirements:
+      sandbox:
+        semaphores:
+          acquires:
+            - name: ${((flow-vars.exact_tests == '') && 'GAMES_AUTO_FULL_SEMAPHORE') || ('GAMES_AUTO_MEDIUM_SEMAPHORE')}
+    input:
+      config:
+        environment_variables_map:
+          GAMES_SERVICE: 'juegocasa'
+        cmd_line: *common_cmd_line
+        <<: *extra_attach_failed_cases
+
+  all_yango_stage:
+    title: 'Run Yango'
+    task: common/misc/run_command
+    if: ${flow-vars.extra_domains.domains[?contains(@, 'yango')] && not_null(flow-vars.run_all_tests, false) == `true`}
+    requirements:
+      sandbox:
+        semaphores:
+          acquires:
+            - name: ${((flow-vars.exact_tests == '') && 'GAMES_AUTO_FULL_SEMAPHORE') || ('GAMES_AUTO_MEDIUM_SEMAPHORE')}
+    input:
+      config:
+        environment_variables_map:
+          GAMES_SERVICE: 'yango'
+        cmd_line: *common_cmd_line
+        <<: *extra_attach_failed_cases
+
+  proxy_games_stage:
+    title: 'Run Games [proxy]'
+    task: common/misc/run_command
+    if: ${(flow-vars.proxy.run_proxy_tests == `true`) || (flow-vars.proxy.crowd_webauth_token != '')}
+    requirements:
+      sandbox:
+        semaphores:
+          acquires:
+            - name: 'GAMES_AUTO_MEDIUM_SEMAPHORE'
+    input:
+      config:
+        environment_variables_map:
+          GAMES_SERVICE: 'yandex'
+        cmd_line: *common_cmd_line_proxy_small
+        <<: *extra_attach_failed_cases
+
+  proxy_playhop_stage:
+    title: 'Run Playhop [proxy]'
+    task: common/misc/run_command
+    if: ${(flow-vars.proxy.run_proxy_tests == `true`) || (flow-vars.proxy.crowd_webauth_token != '')}
+    requirements:
+      sandbox:
+        semaphores:
+          acquires:
+            - name: 'GAMES_AUTO_MEDIUM_SEMAPHORE'
+    input:
+      config:
+        environment_variables_map:
+          GAMES_SERVICE: 'playhop'
+        cmd_line: *common_cmd_line_proxy_small
+        <<: *extra_attach_failed_cases
+
+  proxy_awg_stage:
+    title: 'Run AWG [proxy]'
+    task: common/misc/run_command
+    if: ${flow-vars.extra_domains.domains[?contains(@, 'allwebgames')]}
+    requirements:
+      sandbox:
+        semaphores:
+          acquires:
+            - name: 'GAMES_AUTO_MEDIUM_SEMAPHORE'
+    input:
+      config:
+        environment_variables_map:
+          GAMES_SERVICE: 'allwebgames'
+        cmd_line: *common_cmd_line_proxy_small
+        <<: *extra_attach_failed_cases
+
+  proxy_gametok_stage:
+    title: 'Run Gametok [proxy]'
+    task: common/misc/run_command
+    if: ${flow-vars.extra_domains.domains[?contains(@, 'gametok')]}
+    requirements:
+      sandbox:
+        semaphores:
+          acquires:
+            - name: 'GAMES_AUTO_MEDIUM_SEMAPHORE'
+    input:
+      config:
+        environment_variables_map:
+          GAMES_SERVICE: 'gametok'
+        cmd_line: *common_cmd_line_proxy_small
+        <<: *extra_attach_failed_cases
+
+  proxy_wowspiele_stage:
+    title: 'Run Wowspiele [proxy]'
+    task: common/misc/run_command
+    if: ${flow-vars.extra_domains.domains[?contains(@, 'wowspiele')]}
+    requirements:
+      sandbox:
+        semaphores:
+          acquires:
+            - name: 'GAMES_AUTO_MEDIUM_SEMAPHORE'
+    input:
+      config:
+        environment_variables_map:
+          GAMES_SERVICE: 'wowspiele'
+        cmd_line: *common_cmd_line_proxy_small
+        <<: *extra_attach_failed_cases
+
+  proxy_juegocasa_stage:
+    title: 'Run JuegoCasa [proxy]'
+    task: common/misc/run_command
+    if: ${flow-vars.extra_domains.domains[?contains(@, 'juegocasa')]}
+    requirements:
+      sandbox:
+        semaphores:
+          acquires:
+            - name: 'GAMES_AUTO_MEDIUM_SEMAPHORE'
+    input:
+      config:
+        environment_variables_map:
+          GAMES_SERVICE: 'juegocasa'
+        cmd_line: *common_cmd_line_proxy_small
+        <<: *extra_attach_failed_cases
+
+  proxy_yango_stage:
+    title: 'Run Yango [proxy]'
+    task: common/misc/run_command
+    if: ${flow-vars.extra_domains.domains[?contains(@, 'yango')]}
+    requirements:
+      sandbox:
+        semaphores:
+          acquires:
+            - name: 'GAMES_AUTO_MEDIUM_SEMAPHORE'
+    input:
+      config:
+        environment_variables_map:
+          GAMES_SERVICE: 'yango'
+        cmd_line: *common_cmd_line_proxy_small
+        <<: *extra_attach_failed_cases

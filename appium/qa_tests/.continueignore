@@ -1,0 +1,13 @@
+data/accounts
+data/ca_certs
+data/clid_gclid.py
+data/infra_const.py
+utilities/infra/animals_proxy.py
+utilities/infra/proxy_auth_plugin.py
+proxy_auth_plugin.zip
+a.yaml
+ci
+reports
+.arcignore
+.clineignore
+.cursorignore

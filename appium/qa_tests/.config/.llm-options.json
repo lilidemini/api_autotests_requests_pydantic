@@ -1,0 +1,27 @@
+[
+  {
+    "name": "Объяснить выделенный код",
+    "description": "Provide an explanation of the selected code",
+    "prompt": "Пользователь выбрал несколько строк кода. Нужно объяснить только эти строки, игнорируя другие. Ты также можешь анализировать и элементы, которые использует этот код (например, фикстуры)"
+  },
+  {
+    "name": "Применить команду ya style",
+    "description": "Execute the command 'ya style $FILEPATH'",
+    "prompt": "Execute the command 'ya style $FILEPATH'"
+  }, 
+  {
+    "name": "Добавить в контекст Roo Code",
+    "description": "Запоминаем файлик",
+    "prompt": "Read @/$FILEPATH . We're gonna work with it."
+  },
+  {
+    "name": "Найти автотесты, которые покрывают полностью или частично тесткейс",
+    "description": "",
+    "promptFile": "prompts/search-duplicates.txt"
+  },
+  {
+    "name": "Показать/скрыть историю изменений",
+    "description": "",
+    "promptFile": "prompts/show-blame-history.txt"
+  }
+]

@@ -1,0 +1,4 @@
+# Промпт для отображения истории изменений файла
+
+Execute the command:
+ 'arc blame $FILE | awk '{print $2 " " substr($3,1,10)}' > /tmp/blame_short.txt && code -d $FILE /tmp/blame_short.txt

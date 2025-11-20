@@ -1,0 +1,26 @@
+[default]
+passport.url = "https://passport.yandex.ru"
+yandex.url = "https://yandex.ru"
+production.url = "https://distribution.yandex.ru"
+production.legal_url = "https://yandex.ru/legal/distribution_agreement/"
+tus.url = "https://tus.yandex-team.ru/1"
+tus.consumer = "di-autotests"
+tus.env = "prod"
+[test_di]
+base_url = "https://distribution-test.yandex.ru"
+backend_url = "https://api-backend.distribution-test.yandex.ru"
+[autotest_di]
+base_url = "https://distribution-autotests.yandex.ru"
+backend_url = "https://api-backend.distribution-autotests.yandex.ru"
+[test_pb]
+base_url = "https://partner-bloggers-test.yandex.ru"
+backend_url = "https://api-backend.partner-bloggers-test.yandex.ru"
+[autotest_pb]
+base_url = "https://partner-bloggers-autotests.yandex.ru"
+backend_url = "https://api-backend.partner-bloggers-autotests.yandex.ru"
+[dev_di]
+base_url = "https://cergmin.idya.yandex.ru:{port}"
+backend_url = "https://cergmin.idya.yandex.ru:{port}"
+[dev_pb]
+base_url = "https://cergmin.idya.yandex.ru:{port}"
+backend_url = "https://cergmin.idya.yandex.ru:{port}"

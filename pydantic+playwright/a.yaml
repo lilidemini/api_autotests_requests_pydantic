@@ -1,0 +1,568 @@
+service: idya
+title: "Yandex Distribution & Partner Bloggers Autotests"
+
+ci-templates:
+  test-results-notifier-base: &test-results-notifier-base
+    extends: "common#/any/jns-success-notification-with-test-results"
+    title: Уведомляем о результатах тестов в telegram
+
+  run-tests-on-pr-base: &run-tests-on-pr-base
+      flow: run-autotests-on-pr-flow
+      triggers:
+        - on: pr
+          into: trunk
+          on-demand: true
+          required: when-started
+          filters:
+            - abs-paths: [
+              distribution_interface/backend/**,
+              distribution_interface/frontend/**,
+              distribution_interface/qa/**,
+            ]
+      max-active: 1
+      flow-vars-ui:
+        schema:
+          type: object
+          properties:
+            tests:
+              title: Какие тесты запустить
+              type: object
+              properties:
+                back:
+                  title: Бэкенд
+                  type: boolean
+                  default: true
+                front:
+                  title: Фронтенд
+                  type: boolean
+                  default: true
+            back_add_params:
+              title: Дополнительные параметры для запуска бэкенд тестов
+              type: string
+            front_add_params:
+              title: Дополнительные параметры для запуска фронтенд тестов
+              type: string
+
+
+  extra-params: &extra-params
+      pr_id: "${not_null(context.launch_pull_request_info.pull_request.id, '')}"
+      pr_branch: "${not_null(context.launch_pull_request_info.vcs_info.feature_branch, context.branch)}"
+      additional_allure_envs: {
+        "PR_ID": "${not_null(context.launch_pull_request_info.pull_request.id, '')}",
+        "PR_AUTHOR": "${not_null(context.launch_pull_request_info.pull_request.author, '')}",
+        "BRANCH_PR": "${not_null(context.branch, '')}",
+        "REAL_BRANCH": "${not_null(context.launch_pull_request_info.vcs_info.feature_branch, '')}",
+        "ISSUES": "${join_any(',', not_null(context.launch_pull_request_info.issues[].id, context.target_commit.issues, `[]`))}",
+        "CI_URL": "${not_null(context.ci_url, '')}",
+        "ARCANUM_COMMIT_URL": "${not_null(context.target_commit.arcanum_link, '')}",
+
+      }
+
+  di-prepare-test-data-param: &di-prepare-test-data-param
+    title: Prepare test data for Distribution
+    task: projects/di/PREPARE_TEST_DATA_TASKLET
+    input:
+      config:
+        env_type: "${flow-vars.env}"
+
+  di-backend-params: &di-backend-params
+    title: Run backend tests for Distribution
+    task: projects/di/run_autotest_tasklet
+    input: &di-backend-input
+      config: &di-backend-input-config
+        app_type: "DI"
+        scopes: ["BACKEND"]
+        env_type: "${uppercase(flow-vars.env)}"
+        branch: "${not_null(context.launch_pull_request_info.vcs_info.feature_branch, context.branch)}"
+        base_host: "${not_null(flow-vars.base_host, '')}"
+        backend_host: "${not_null(flow-vars.backend_host, '')}"
+        thread_count: ${(flow-vars.env == 'beta') && '6' || '10'}
+        with_allurectl: true
+        with_reruns: true
+        additional_params: ${not_null(flow-vars.back_add_params, 'not intake')}
+        <<: *extra-params
+
+  di-frontend-params: &di-frontend-params
+    title: Run frontend tests for Distribution
+    task: projects/di/run_autotest_tasklet
+    input: &di-frontend-input
+      config: &di-frontend-input-config
+        app_type: "DI"
+        scopes: ["FRONTEND"]
+        env_type: "${uppercase(flow-vars.env)}"
+        branch: "${not_null(context.launch_pull_request_info.vcs_info.feature_branch, context.branch)}"
+        base_host: "${not_null(flow-vars.base_host, '')}"
+        backend_host: "${not_null(flow-vars.backend_host, '')}"
+        thread_count: 3
+        with_allurectl: true
+        with_reruns: true
+        additional_params: ${not_null(flow-vars.front_add_params, '')}
+        <<: *extra-params
+
+  pb-backend-params: &pb-backend-params
+    title: Run backend tests for Partner Bloggers
+    <<: *di-backend-params
+    input:
+      config:
+        app_type: "PB"
+        <<: *di-backend-input-config
+
+  pb-frontend-params: &pb-frontend-params
+    title: Run frontend tests for Partner Bloggers
+    <<: *di-frontend-params
+    input:
+      config:
+        app_type: "PB"
+        <<: *di-frontend-input-config
+
+  di-backend-notifier-test-result-stage: &di-backend-notifier-test-result-stage
+    <<: *test-results-notifier-base
+    input:
+      config:
+        params:
+          - name: message
+            value: |
+                Ветка: ${context.branch}
+                Приложение: ${not_null(flow-vars.app, 'di')}
+          - name: ci_url
+            value: ${context.ci_url}
+          - name: ci_header
+            value: >-
+              ${uppercase(not_null(flow-vars.env, 'unknown'))} | Запуск бэкенд тестов завершен
+          - name: allure_link
+            value: ${not_null(tasks.di-backend-testing-stage.allure_url, 'https://allure-testops.yandex-team.ru')}
+          - name: passed
+            value: ${not_null(tasks.di-backend-testing-stage.test_result.passed, '0')}
+          - name: failed
+            value: ${not_null(tasks.di-backend-testing-stage.test_result.failed, '0')}
+          - name: broken
+            value: ${not_null(tasks.di-backend-testing-stage.test_result.broken, '0')}
+
+  di-frontend-notifier-test-result-stage: &di-frontend-notifier-test-result-stage
+    <<: *test-results-notifier-base
+    input:
+      config:
+        params:
+          - name: message
+            value: |
+                Ветка: ${context.branch}
+                Приложение: ${not_null(flow-vars.app, 'di')}
+          - name: ci_url
+            value: ${context.ci_url}
+          - name: ci_header
+            value: >-
+              ${uppercase(not_null(flow-vars.env, 'unknown'))} | Запуск фронтенд тестов завершен
+          - name: allure_link
+            value: ${not_null(tasks.di-frontend-testing-stage.allure_url, 'https://allure-testops.yandex-team.ru')}
+          - name: passed
+            value: ${not_null(tasks.di-frontend-testing-stage.test_result.passed, '0')}
+          - name: failed
+            value: ${not_null(tasks.di-frontend-testing-stage.test_result.failed, '0')}
+          - name: broken
+            value: ${not_null(tasks.di-frontend-testing-stage.test_result.broken, '0')}
+
+  pb-backend-notifier-test-result-stage: &pb-backend-notifier-test-result-stage
+    <<: *test-results-notifier-base
+    input:
+      config:
+        params:
+          - name: message
+            value: |
+                Ветка: ${context.branch}
+                Приложение: ${not_null(flow-vars.app, 'pb')}
+          - name: ci_url
+            value: ${context.ci_url}
+          - name: ci_header
+            value: >-
+              ${uppercase(not_null(flow-vars.env, 'unknown'))} | Запуск бэкенд тестов завершен
+          - name: allure_link
+            value: ${not_null(tasks.pb-backend-testing-stage.allure_url, 'https://allure-testops.yandex-team.ru')}
+          - name: passed
+            value: ${not_null(tasks.pb-backend-testing-stage.test_result.passed, '0')}
+          - name: failed
+            value: ${not_null(tasks.pb-backend-testing-stage.test_result.failed, '0')}
+          - name: broken
+            value: ${not_null(tasks.pb-backend-testing-stage.test_result.broken, '0')}
+
+  pb-frontend-notifier-test-result-stage: &pb-frontend-notifier-test-result-stage
+    <<: *test-results-notifier-base
+    input:
+      config:
+        params:
+          - name: message
+            value: |
+                Ветка: ${context.branch}
+                Приложение: ${not_null(flow-vars.app, 'pb')}
+          - name: ci_url
+            value: ${context.ci_url}
+          - name: ci_header
+            value: >-
+              ${uppercase(not_null(flow-vars.env, 'unknown'))} | Запуск фронтенд тестов завершен
+          - name: allure_link
+            value: ${not_null(tasks.pb-frontend-testing-stage.allure_url, 'https://allure-testops.yandex-team.ru')}
+          - name: passed
+            value: ${not_null(tasks.pb-frontend-testing-stage.test_result.passed, '0')}
+          - name: failed
+            value: ${not_null(tasks.pb-frontend-testing-stage.test_result.failed, '0')}
+          - name: broken
+            value: ${not_null(tasks.pb-frontend-testing-stage.test_result.broken, '0')}
+
+  flows:
+    base-run-process: &base-run-process
+      run-process:
+        task: dummy
+        title: Запускаем процесс
+      notify-started:
+        extends: "common#/any/jns-success-notification"
+        needs: run-process
+        title: Уведомляем о запуске процесса в telegram
+        input:
+          config:
+            params:
+              - name: message
+                value: |
+                    Ветка: ${context.branch}
+                    Приложение: ${flow-vars.app}
+              - name: ci_url
+                value: ${context.ci_url}
+              - name: ci_header
+                value: >-
+                  ${uppercase(not_null(flow-vars.env, 'unknown'))} | Произведен запуск автотестов
+      run-successfuly-started:
+        task: dummy
+        needs: notify-started
+        title: Завершаем процесс запуска
+
+    pr-run-and-wait-deploy-process: &pr-run-and-wait-deploy-process
+      run-process:
+        task: dummy
+        title: Запускаем процесс
+      notify-started:
+        extends: "common#/any/jns-success-notification"
+        needs: run-process
+        title: Уведомляем о запуске процесса в telegram
+        input:
+          config:
+            params:
+              - name: message
+                value: |
+                 Произведен запуск автотестов со сборкой
+                 Ветка:${context.branch}
+                 Приложение: ${flow-vars.app}
+              - name: ci_url
+                value: ${context.ci_url}
+      run-completed:
+        task: dummy
+        needs: notify-started
+        title: Завершаем процесс запуска
+      extends: "common#/any/flows/union-flow/jobs"
+      run-successfuly-started:
+        task: dummy
+        needs:
+          - run-process
+          - pydi-migrate
+          - release-frontend
+        title: Ожидаем завершения процесса деплоя системы
+
+    data-transfer-and-migrate: &data-transfer-and-migrate
+      run-process:
+        task: dummy
+        title: Запускаем процесс
+      notify-started:
+        extends: "common#/any/jns-success-notification"
+        needs: run-process
+        title: Уведомляем о запуске процесса в telegram
+        input:
+          config:
+            params:
+              - name: message
+                value: Произведен запуск ночного пайплайна автотестов
+              - name: ci_url
+                value: ${context.ci_url}
+      run-nirvana-data-transfer:
+        needs: notify-started
+        title: run di_run_reactor task for ATS
+        task: projects/di/DI_RUN_REACTOR
+        if: ${flow-vars.do-data-transfer}
+        input:
+          artifact_path: "/distribution_interface/trigger_for_autotests"
+          reactor_path: "/distribution_interface/PG autotests pullup"
+          delay_before_first_check_statuses_in_minutes: 60
+      notify-error-nirvana-transfer:
+        extends: "common#/any/jns-error-notification"
+        needs-type: fail
+        needs: run-nirvana-data-transfer
+        title: Уведомляем об ошибке в исполнении nirvana переналивки
+        input:
+          config:
+            params:
+              - name: message
+                value: Произошла ошибка при выполнении переналивки через граф nirvana для autotests
+              - name: ci_url
+                value: ${context.ci_url}
+      run-completed:
+        needs:
+          - run-nirvana-data-transfer
+        task: dummy
+        title: Процесс запуска завершен
+
+    nightly-testing-flow: &nightly-testing-flow
+      di-backend-testing-stage:
+        needs:
+          - run-nirvana-data-transfer
+          - pydi-migrate
+          - release-frontend
+        <<: *di-backend-params
+      di-backend-notify-test-results-stage:
+        needs-type: all-complete
+        needs:
+          - di-backend-testing-stage
+        <<: *di-backend-notifier-test-result-stage
+      di-frontend-testing-stage:
+        needs-type: all-complete
+        needs:
+          - di-backend-testing-stage
+        <<: *di-frontend-params
+      di-frontend-notify-test-results-stage:
+        needs-type: all-complete
+        needs:
+          - di-frontend-testing-stage
+        <<: *di-frontend-notifier-test-result-stage
+      pb-backend-testing-stage:
+        needs-type: all-complete
+        needs:
+          - di-frontend-testing-stage
+        <<: *pb-backend-params
+      pb-backend-notify-test-results-stage:
+        needs-type: all-complete
+        needs:
+          - pb-backend-testing-stage
+        <<: *pb-backend-notifier-test-result-stage
+      pb-frontend-testing-stage:
+        needs-type: all-complete
+        needs:
+          - pb-backend-testing-stage
+        <<: *pb-frontend-params
+      pb-frontend-notify-test-results-stage:
+        needs-type: all-complete
+        needs:
+          - pb-frontend-testing-stage
+        <<: *pb-frontend-notifier-test-result-stage
+
+    testing-flow: &testing-flow
+      di-prepare-test-data:
+        if: ${flow-vars.tests.back && flow-vars.app == 'di' && flow-vars.env == 'beta'}
+        needs:
+          - run-successfuly-started
+        <<: *di-prepare-test-data-param
+      di-backend-testing-stage:
+        if: ${flow-vars.tests.back && flow-vars.app == 'di'}
+        needs:
+          - di-prepare-test-data
+        <<: *di-backend-params
+      di-backend-notify-test-results-stage:
+        if: ${flow-vars.tests.back && flow-vars.app == 'di'}
+        needs-type: all-complete
+        needs:
+          - di-backend-testing-stage
+        <<: *di-backend-notifier-test-result-stage
+      di-frontend-testing-stage:
+        if: ${flow-vars.tests.front && flow-vars.app == 'di'}
+        needs:
+          - di-backend-testing-stage
+        <<: *di-frontend-params
+      di-frontend-notify-test-results-stage:
+        if: ${flow-vars.tests.front && flow-vars.app == 'di'}
+        needs-type: all-complete
+        needs:
+          - di-frontend-testing-stage
+        <<: *di-frontend-notifier-test-result-stage
+      pb-backend-testing-stage:
+        if: ${flow-vars.tests.back && flow-vars.app == 'pb'}
+        needs:
+          - run-successfuly-started
+        <<: *pb-backend-params
+      pb-backend-notify-test-results-stage:
+        if: ${flow-vars.tests.back && flow-vars.app == 'pb'}
+        needs-type: all-complete
+        needs:
+          - pb-backend-testing-stage
+        <<: *pb-backend-notifier-test-result-stage
+      pb-frontend-testing-stage:
+        if: ${flow-vars.tests.front && flow-vars.app == 'pb'}
+        needs:
+          - pb-backend-testing-stage
+        <<: *pb-frontend-params
+      pb-frontend-notify-test-results-stage:
+        if: ${flow-vars.tests.front && flow-vars.app == 'pb'}
+        needs-type: all-complete
+        needs:
+          - pb-frontend-testing-stage
+        <<: *pb-frontend-notifier-test-result-stage
+
+ci:
+  secret: sec-01ctgateynzkw3bywqga9j4w4d
+
+  runtime:
+    sandbox-owner: DI
+
+  includes:
+    common: distribution_interface/infra/base.a.yaml
+
+  flows:
+    nightly-run-autotests-flow:
+      title: "Run Autotests for DI & PB"
+      jobs:
+        <<: *data-transfer-and-migrate
+        extends: "common#/any/flows/union-flow/jobs"
+        <<: *nightly-testing-flow
+    run-autotests-flow:
+      jobs:
+        <<: *base-run-process
+        <<: *testing-flow
+    run-autotests-on-pr-flow:
+      jobs:
+        <<: *pr-run-and-wait-deploy-process
+        <<: *testing-flow
+
+    pr-ruff-check-flow:
+          title: PR Check ruff linter
+          show-in-actions: true
+          jobs:
+            run_ruff_linter:
+              title: Run check ruff linter
+              stage: start
+              task: common/misc/run_command
+              input:
+                config:
+                  arc_mount_config:
+                    enabled: true
+                    arc_token:
+                      uuid: sec-01ctgateynzkw3bywqga9j4w4d
+                      key: ARC_TOKEN
+                  logs_config:
+                    redirect_stderr_to_stdout: true
+                  cmd_line: |
+                    cd distribution_interface/qa
+                    ya tool ruff check --config ruff.toml > $RESULT_RESOURCES_PATH/ruff_result.txt || LINTER_EXIT_CODE=$?
+                    if [ "$LINTER_EXIT_CODE" -eq "1" ]; then
+                              curl -X POST 'https://arcanum.yandex.net/api/v1/pull-requests/${context.target_commit.pull_request_id}/comments?fields=content' \
+                              -H "Authorization: OAuth $ARC_TOKEN" \
+                              -H 'Content-Type: application/json' \
+                              -d "{ \"content\": \"**{red}(Найдены ошибки при проверке Ruff Linter!)\n URL: $LINTER_RESULT_URL\n Документация:** https://docs.yandex-team.ru/di/backend/linter\", \"issue\": true}"
+                          fi
+                    exit $LINTER_EXIT_CODE
+                  result_resources:
+                    - path: ruff_result.txt
+                      description: Ruff report
+                      type: OTHER_RESOURCE
+                      compression_type: none
+                      ci_badge: true
+                      preallocate_as: LINTER_RESULT
+                  direct_output_links: true
+  actions:
+    pr-ruff-check:
+      flow: pr-ruff-check-flow
+      triggers:
+        - on: pr
+          into: trunk
+          required: true
+
+    run-di-autotests-on-pr:
+      <<: *run-tests-on-pr-base
+      title: Запуск тестов Яндекс Дистрибуция
+      flow-vars:
+        env: autotest
+        app: di
+        real_branch: "${not_null(context.launch_pull_request_info.vcs_info.feature_branch, context.branch)}"
+
+    run-pb-autotests-on-pr:
+      <<: *run-tests-on-pr-base
+      title: Запуск тестов РСЯдБ
+      flow-vars:
+        env: autotest
+        app: pb
+
+    nightly-checks:
+      title: Ночной прогон автотестов Дистрибуции и РСЯдБ
+      flow: nightly-run-autotests-flow
+      max-active: 1
+      schedule:
+        timezone: Europe/Moscow
+        cron: "30 02 * * *"
+      flow-vars-ui:
+        schema:
+          type: object
+          properties:
+            tests:
+              type: object
+              title: Какие тесты запустить
+              properties:
+                back:
+                  title: Бэкенд
+                  type: boolean
+                  default: true
+                front:
+                  title: Фронтенд
+                  type: boolean
+                  default: true
+            env:
+              title: Окружение
+              type: string
+              enum:
+                - test
+                - autotest
+              default: autotest
+            do-data-transfer:
+              title: Запустить с переналивкой
+              description: Переналивка может занять несколько часов
+              type: boolean
+              default: true
+
+    run-autotests:
+      title: Запуск автотестов на тестовых средах
+      flow: run-autotests-flow
+      max-active: 1
+      flow-vars-ui:
+        schema:
+          type: object
+          properties:
+            app:
+              title: Приложение для тестирования
+              type: string
+              enum:
+                - di
+                - pb
+              default: di
+            tests:
+              title: Какие тесты запустить
+              type: object
+              properties:
+                back:
+                  title: Бэкенд
+                  type: boolean
+                  default: true
+                front:
+                  title: Фронтенд
+                  type: boolean
+                  default: true
+            env:
+              title: Окружение
+              type: string
+              enum:
+                - test
+                - autotest
+                - beta
+              default: autotest
+            base_host:
+              title: Базовый хост
+              type: string
+            backend_host:
+              title: Бэкенд хост
+              type: string
+            back_add_params:
+              title: Дополнительные параметры для запуска бэкенд тестов
+              type: string
+            front_add_params:
+              title: Дополнительные параметры для запуска фронтенд тестов
+              type: string

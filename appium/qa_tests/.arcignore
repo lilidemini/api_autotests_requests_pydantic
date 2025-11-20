@@ -1,0 +1,6 @@
+venv
+reports
+data/screenshot_tests_files/test
+proxy_auth_plugin.zip
+pytest_failure_count
+pytest_failure_count.lock

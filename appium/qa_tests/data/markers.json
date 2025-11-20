@@ -1,0 +1,22 @@
+[
+    {"marker": "achievements", "pattern": "test_main_catalogue_page_feed"},
+    {"marker": "catalogue", "pattern": "catalog"},
+    {"marker": "coupons", "pattern": "test_promocodes"},
+    {"marker": "desktop", "not_pattern": "mobile"},
+    {"marker": "leaderboards", "pattern": "_leaderboard"},
+    {"marker": "leaderboards", "pattern": "test_app_page.py"},
+    {"marker": "loyalty", "pattern": "_partner_events"},
+    {"marker": "mobile", "pattern": "mobile"},
+    {"marker": "multiplayer", "pattern": "test_ad_rewarded_1212"},
+    {"marker": "multiplayer", "pattern": "test_game_page_elements"},
+    {"marker": "redirlogstats", "pattern": "test_main_catalogue_page_feed"},
+    {"marker": "specialoffers", "pattern": "_sexy_offer"},
+    {"marker": "specialoffers", "pattern": "test_buy_portal_currency_"},
+    {"marker": "specialoffers", "pattern": "test_full_buy_in_app.py"},
+    {"marker": "sse", "pattern": "sse"},
+    {"marker": "sse", "pattern": "test_activation_promocode_from_"},
+    {"marker": "sse", "pattern": "test_full_buy_sexy_offer"},
+    {"marker": "sse", "pattern": "test_buy_portal_currency_nologin"},
+    {"marker": "sse", "pattern": "test_buy_yans_login_catalogue_page"},
+    {"marker": "web-shop", "pattern": "test_main_catalogue_page_feed[desktop-ru]"}
+]

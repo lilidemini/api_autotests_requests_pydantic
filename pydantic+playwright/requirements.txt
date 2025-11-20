@@ -1,0 +1,17 @@
+pytest==7.2.1
+allure-pytest==2.12.0
+black==23.1.0
+curlify==2.2.1
+dynaconf==3.2.5
+Faker==17.0.0
+isort==5.12.0
+pydantic==1.10.4
+pypdf==5.2.0
+pytest-xdist==3.2.0
+psycopg2==2.9.9
+pytest-playwright==0.5.0
+flaky==3.7.0
+yandex-yt==0.13.1
+yandex-yt-driver-rpc-bindings==1.2.17
+yandex-yt-yson-bindings==0.4.3.post0
+clickhouse-driver==0.2.6

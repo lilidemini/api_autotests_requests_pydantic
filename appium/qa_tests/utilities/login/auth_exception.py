@@ -1,0 +1,2 @@
+class AuthNoCookiesException(Exception):
+    pass

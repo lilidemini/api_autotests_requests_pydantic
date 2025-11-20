@@ -1,0 +1,122 @@
+any:
+  common_cmd_line_allure: &common_cmd_line_allure |
+    cd games/qa/qa_tests
+    pip3 install -r requirements.txt
+    chmod +x ./micromanagers/ext/allurectl_linux_amd64
+    export ALLURE_TOKEN=$ALLURE_TO_TOKEN
+    export ALLURE_RESULTS=$RESULT_RESOURCES_PATH/allure-results
+    ./micromanagers/ext/allurectl_linux_amd64 watch -- pytest $EXACT_TESTS -v --sw-oauth=$ROBOT_SW_OAUTH --games_env=prestable --games_service=$GAMES_SERVICE --api_token=$AT_API_TOKEN --alluredir=$RESULT_RESOURCES_PATH/allure-results --reruns=$RERUNS_COUNT -n=$DYN_PARALLEL --testcop_publish=true --testcop_oauth=$TESTCOP_OAUTH --testcop_skip=true --dist loadgroup --enable_headless=$ENABLE_HEADLESS
+    exit_code=$?
+    mkdir $RESULT_RESOURCES_PATH/allure-report
+    allure generate $RESULT_RESOURCES_PATH/allure-results -o $RESULT_RESOURCES_PATH/allure-report
+    echo "{\"id\":\"testcop-badge\", \"module\":\"TESTCOP\", \"url\":\"https://testcop.si.yandex-team.ru/task/$SANDBOX_TASK_ID\", \"text\": \"Testcop report\", \"status\": \"SUCCESSFUL\"}" > "$RESULT_BADGES_PATH/testcop-badge"
+    [ $exit_code -eq 0 ] && echo "Exit code $exit_code" || exit $exit_code
+
+  common_cmd_line: &common_cmd_line |
+    cd games/qa/qa_tests
+    pip3 install -r requirements.txt
+    pytest $EXACT_TESTS -v --sw-oauth=$ROBOT_SW_OAUTH --games_env=prestable --games_service=$GAMES_SERVICE --alluredir=$RESULT_RESOURCES_PATH/allure-results --reruns=$RERUNS_COUNT -n=$DYN_PARALLEL --testcop_publish=true --testcop_oauth=$TESTCOP_OAUTH --testcop_skip=true --dist loadgroup --enable_headless=$ENABLE_HEADLESS
+    exit_code=$?
+    mkdir $RESULT_RESOURCES_PATH/allure-report
+    allure generate $RESULT_RESOURCES_PATH/allure-results -o $RESULT_RESOURCES_PATH/allure-report
+    echo "{\"id\":\"testcop-badge\", \"module\":\"TESTCOP\", \"url\":\"https://testcop.si.yandex-team.ru/task/$SANDBOX_TASK_ID\", \"text\": \"Testcop report\", \"status\": \"SUCCESSFUL\"}" > "$RESULT_BADGES_PATH/testcop-badge"
+    [ $exit_code -eq 0 ] && echo "Exit code $exit_code" || exit $exit_code
+
+jobs:
+  autotest_games_prestable_stage:
+    title: 'Games Full Buy and SEO Redirect autotests in [prestable]'
+    task: common/misc/run_command
+    requirements:
+      sandbox:
+        semaphores:
+          acquires:
+            - name: 'GAMES_AUTO_SMALL_RELEASE_SEMAPHORE'
+    runtime:
+      get-output-on-fail: true
+    input:
+      config:
+        environment_variables_map:
+          GAMES_SERVICE: 'yandex'
+          RERUNS_COUNT: '2'
+          ALLURE_ENDPOINT: 'https://allure-testops.yandex-team.ru'
+          ALLURE_PROJECT_ID: '29'
+          ALLURE_LAUNCH_TAGS: 'prestable, release'
+          ALLURE_LAUNCH_NAME: "Autotests on Prestable: ${context.job_started_at}"
+          EXACT_TESTS: 'tests/currency/test_full_buy.py tests/currency/test_full_buy_in_app.py tests/seo_markup/test_seo_redirects.py tests/experimental_features/test_partner_events.py::test_success_payment_catalogue tests/experimental_features/test_partner_events.py::test_success_payment_game'
+        cmd_line: *common_cmd_line_allure
+
+  autotest_playhop_prestable_stage:
+    title: 'Playhop Full Buy and SEO Redirect autotests in [prestable]'
+    task: common/misc/run_command
+    requirements:
+      sandbox:
+        semaphores:
+          acquires:
+            - name: 'GAMES_AUTO_SMALL_RELEASE_SEMAPHORE'
+    runtime:
+      get-output-on-fail: true
+    input:
+      config:
+        environment_variables_map:
+          GAMES_SERVICE: 'playhop'
+          RERUNS_COUNT: '2'
+          ALLURE_ENDPOINT: 'https://allure-testops.yandex-team.ru'
+          ALLURE_PROJECT_ID: '83'
+          ALLURE_LAUNCH_TAGS: 'prestable, release'
+          ALLURE_LAUNCH_NAME: "Autotests on Prestable: ${context.job_started_at}"
+          EXACT_TESTS: 'tests/currency/test_full_buy.py tests/currency/test_full_buy_in_app.py tests/seo_markup/test_seo_redirects.py tests/experimental_features/test_partner_events.py::test_success_payment_catalogue tests/experimental_features/test_partner_events.py::test_success_payment_game'
+        cmd_line: *common_cmd_line_allure
+
+  autotest_allwebgames_prestable_stage:
+    title: 'AllWebGames SEO redirect autotests in [prestable]'
+    task: common/misc/run_command
+    requirements:
+      sandbox:
+        semaphores:
+          acquires:
+            - name: 'GAMES_AUTO_SMALL_RELEASE_SEMAPHORE'
+    runtime:
+      get-output-on-fail: true
+    input:
+      config:
+        environment_variables_map:
+          GAMES_SERVICE: 'allwebgames'
+          RERUNS_COUNT: '2'
+          EXACT_TESTS: 'tests/seo_markup/test_seo_redirects.py'
+        cmd_line: *common_cmd_line
+
+  autotest_wowspiele_prestable_stage:
+    title: 'WowSpiele SEO redirect autotests in [prestable]'
+    task: common/misc/run_command
+    requirements:
+      sandbox:
+        semaphores:
+          acquires:
+            - name: 'GAMES_AUTO_SMALL_RELEASE_SEMAPHORE'
+    runtime:
+      get-output-on-fail: true
+    input:
+      config:
+        environment_variables_map:
+          GAMES_SERVICE: 'wowspiele'
+          RERUNS_COUNT: '2'
+          EXACT_TESTS: 'tests/seo_markup/test_seo_redirects.py'
+        cmd_line: *common_cmd_line
+
+  autotest_juegocasa_prestable_stage:
+    title: 'JuegoCasa SEO redirect autotests in [prestable]'
+    task: common/misc/run_command
+    requirements:
+      sandbox:
+        semaphores:
+          acquires:
+            - name: 'GAMES_AUTO_SMALL_RELEASE_SEMAPHORE'
+    runtime:
+      get-output-on-fail: true
+    input:
+      config:
+        environment_variables_map:
+          GAMES_SERVICE: 'juegocasa'
+          RERUNS_COUNT: '2'
+          EXACT_TESTS: 'tests/seo_markup/test_seo_redirects.py'
+        cmd_line: *common_cmd_line

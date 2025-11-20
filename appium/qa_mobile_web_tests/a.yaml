@@ -1,0 +1,35 @@
+service: yandex-game-store
+title: Games Mobile Web Autotests
+arcanum:
+  review:
+    disabling_policy: denied
+    auto_assign: true
+    ignore_self_ship: true
+    min_approvers_count: 2
+    required: true
+    groups:
+      - name: functional-testers
+        roles:
+          - "yandex-game-store:@id=45, !yandex-game-store:@id=46"
+          - "yandex-game-store:@id=46"
+      - name: functional-testers-without-duty
+        roles: "yandex-game-store:@scope=testing, !yandex-game-store:@scope=on_duty_now"
+    rules:
+      - reviewers:
+          - name: functional-testers
+            ship: 2
+            assign: 2
+  auto_merge:
+    enabled: false
+    requirements:
+      - system: arcanum
+        type: comment_issues_closed
+        disabling_policy: denied
+      - system: arcanum
+        type: st_issue_linked
+        disabling_policy: need_reason
+        data:
+          in_commit_message: true
+      - system: no-conflicts
+        type: "No conflicts"
+        disabling_policy: denied

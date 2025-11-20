@@ -1,0 +1,70 @@
+target-version = "py312"
+fix = false
+
+line-length = 120
+format.quote-style = "double"
+format.docstring-code-format = false
+
+[lint]
+select = [
+    "A",
+    "B",
+    "C4",
+    "C90",
+    "COM",
+    "E",
+    "ERA",
+    "F",
+    "FBT",
+    "FLY",
+    "FURB",
+    "G",
+    "I",
+    "ICN",
+    "ISC",
+    "LOG",
+    "N",
+    "NPY",
+    "PERF",
+    "PIE",
+    "PL",
+    "PT",
+    "PTH",
+    "Q",
+    "RET",
+    "RSE",
+    "RUF",
+    "S",
+    "SIM",
+    "SLF",
+    "SLOT",
+    "TRY",
+    "UP",
+    "W",
+]
+ignore = [
+    "RUF001",
+    "RUF002",
+    "RUF012",
+    "I001",
+    "COM812",
+    "S101",
+    "S311",
+    "S501",
+    "C408",
+    "PIE796",
+    "TRY003",
+]
+
+[lint.pylint]
+max-args = 12
+
+[lint.flake8-quotes]
+inline-quotes = "double"
+
+[lint.mccabe]
+max-complexity = 6
+
+[lint.isort]
+case-sensitive = true
+split-on-trailing-comma = true

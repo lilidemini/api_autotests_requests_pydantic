@@ -1,0 +1,26 @@
+from selenium.webdriver.common.by import By
+
+
+class BestGamesPageLocators:
+    BEST_GAMES_PAGE = (By.CLASS_NAME, 'best-games-page')
+    BEST_GAMES_TITLE_PICTURE = (By.CSS_SELECTOR, '[data-testid="BestGamesTitle-titleImage"]')
+    BEST_GAMES_INTRO_TEXT = (By.CSS_SELECTOR, '[data-testid="BestGames-intro-text"]')
+    BEST_GAMES_GAME_TITLE = (By.CSS_SELECTOR, '[data-testid="BestGamesCard-gameTitle"]')
+    BEST_GAMES_PLAY_BUTTON = (By.CSS_SELECTOR, '[data-testid="BestGamesCard-playButton"]')
+    BEST_GAMES_GAME_CATEGORY = (By.CSS_SELECTOR, '[data-testid="BestGamesCard-category"]')
+    BEST_GAMES_DEVELOPER_NAME = (By.CSS_SELECTOR, '[data-testid="BestGamesCard-developer"]')
+    BEST_GAMES_QUALITY_RATING = (By.CSS_SELECTOR, '[data-testid="BestGamesCard-qualityRating"]')
+    BEST_GAMES_QUALITY_RATING_MOBILE = (By.CSS_SELECTOR, '[data-testid="BestGamesCard-GameQualityScore"]')
+    BEST_GAMES_USERS_RATING = (By.CSS_SELECTOR, '[data-testid="BestGamesCard-rating"]')
+    BEST_GAMES_USERS_RATING_MOBILE = (By.CSS_SELECTOR, '[data-testid="BestGamesCard-GameRatingDescription"]')
+    BEST_GAMES_RELEASE_DATE = (By.CSS_SELECTOR, '[data-testid="BestGamesCard-feature-date"]')
+    BEST_GAMES_GAME_PLATFORMS = (By.CSS_SELECTOR, '[data-testid="BestGamesCard-feature-platforms"]')
+    BEST_GAMES_GAME_CARD = (By.CSS_SELECTOR, '[data-testid="BestGamesCard-gameTitle"]')
+    BEST_GAMES_GAME_SCREENSHOT = (By.CSS_SELECTOR, '[data-testid="BestGamesCard-screenshot"]')
+    BEST_GAMES_OUTRO_TEXT = (By.CSS_SELECTOR, '[data-testid="BestGames-conclusion-text"]')
+    BEST_GAMES_FAQ_BLOCK = (By.CSS_SELECTOR, '[data-testid="BestGamesFAQBlock-FAQBlock"]')
+    BEST_GAMES_ACCORDION_TITLE = (By.CSS_SELECTOR, '[data-testid="BestGamesFAQWithTitle-accordion-title"]')
+    BEST_GAMES_ACCORDION_DESCRIPTION = (By.CSS_SELECTOR, '[data-testid="BestGamesFAQWithTitle-accordion-description"]')
+    BEST_GAMES_ACCORDION_EXPAND_BUTTON = (By.CLASS_NAME, 'accordion-module__icon')
+    BEST_GAMES_VIEW_ALL_GAMES_BUTTON = (By.CSS_SELECTOR, '[data-testid="Navigation-BestPage-allGamesLink"]')
+    BEST_GAMES_CONTENT_LIST = (By.ID, 'best-game-contents')

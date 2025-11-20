@@ -1,0 +1,128 @@
+any:
+  common_cmd_line: &common_cmd_line |
+    cd games/qa/qa_tests
+    pip3 install -r requirements.txt
+    pytest $FILTERED_TESTS -v --sw-oauth=$ROBOT_SW_OAUTH --games_env=prestable --games_service=$GAMES_SERVICE --api_token=$AT_API_TOKEN --admin_token=$ADMIN_TOKEN --alluredir=$RESULT_RESOURCES_PATH/allure-results --reruns=$RERUNS_COUNT -n=$DYN_PARALLEL --testcop_publish=true --testcop_oauth=$TESTCOP_OAUTH --testcop_skip=true --dist loadgroup --enable_headless=$ENABLE_HEADLESS
+    exit_code=$?
+    mkdir $RESULT_RESOURCES_PATH/allure-report
+    allure generate $RESULT_RESOURCES_PATH/allure-results -o $RESULT_RESOURCES_PATH/allure-report
+    echo "{\"id\":\"testcop-badge\", \"module\":\"TESTCOP\", \"url\":\"https://testcop.si.yandex-team.ru/task/$SANDBOX_TASK_ID\", \"text\": \"Testcop report\", \"status\": \"SUCCESSFUL\"}" > "$RESULT_BADGES_PATH/testcop-badge"
+    [ $exit_code -eq 0 ] && echo "Exit code $exit_code" || exit $exit_code
+
+  common_cmd_line_component: &common_cmd_line_component |
+    cd games/qa/qa_tests
+    pip3 install -r requirements.txt
+    FILTERED_TESTS="-m $COMPONENT_MARKER"
+    echo $FILTERED_TESTS
+    pytest $FILTERED_TESTS -v --sw-oauth=$ROBOT_SW_OAUTH --games_env=prestable --games_service=$GAMES_SERVICE --api_token=$AT_API_TOKEN --admin_token=$ADMIN_TOKEN --alluredir=$RESULT_RESOURCES_PATH/allure-results --reruns=$RERUNS_COUNT -n=$DYN_PARALLEL_SMALL --testcop_publish=true --testcop_oauth=$TESTCOP_OAUTH --testcop_skip=true --dist loadgroup --enable_headless=$ENABLE_HEADLESS
+    exit_code=$?
+    mkdir $RESULT_RESOURCES_PATH/allure-report
+    allure generate $RESULT_RESOURCES_PATH/allure-results -o $RESULT_RESOURCES_PATH/allure-report
+    echo "{\"id\":\"testcop-badge\", \"module\":\"TESTCOP\", \"url\":\"https://testcop.si.yandex-team.ru/task/$SANDBOX_TASK_ID\", \"text\": \"Testcop report\", \"status\": \"SUCCESSFUL\"}" > "$RESULT_BADGES_PATH/testcop-badge"
+    [ $exit_code -eq 0 ] && echo "Exit code $exit_code" || exit $exit_code
+
+jobs:
+  autotest_games_sanity_prestable_backend:
+    title: 'Run [sanity] Games autotests in [prestable]'
+    task: common/misc/run_command
+    requirements:
+      sandbox:
+        semaphores:
+          acquires:
+            - name: 'GAMES_AUTO_SMALL_RELEASE_SEMAPHORE'
+    runtime:
+      get-output-on-fail: true
+    input:
+      config:
+        environment_variables_map:
+          GAMES_SERVICE: 'yandex'
+          RERUNS_COUNT: '3'
+          FILTERED_TESTS: '-m sanity'
+        cmd_line: *common_cmd_line
+
+  autotest_games_component_prestable_backend:
+    title: 'Run [component] Games autotests in [prestable]'
+    task: common/misc/run_command
+    requirements:
+      sandbox:
+        semaphores:
+          acquires:
+            - name: 'GAMES_AUTO_SMALL_RELEASE_SEMAPHORE'
+    runtime:
+      get-output-on-fail: true
+    input:
+      config:
+        environment_variables_map:
+          GAMES_SERVICE: 'yandex'
+          RERUNS_COUNT: '3'
+        cmd_line: *common_cmd_line_component
+
+  autotest_games_prestable_stage:
+    title: 'Run [all] Games autotests in [prestable]'
+    task: common/misc/run_command
+    requirements:
+      sandbox:
+        semaphores:
+          acquires:
+            - name: 'GAMES_AUTO_BASIC_RELEASE_SEMAPHORE'
+    runtime:
+      get-output-on-fail: true
+    input:
+      config:
+        environment_variables_map:
+          GAMES_SERVICE: 'yandex'
+          RERUNS_COUNT: '3'
+        cmd_line: *common_cmd_line
+
+  autotest_admin_prestable_stage:
+    title: 'Run autotests [Admin]'
+    task: common/misc/run_command
+    requirements:
+      sandbox:
+        semaphores:
+          acquires:
+            - name: 'GAMES_AUTO_SMALL_RELEASE_SEMAPHORE'
+    runtime:
+      get-output-on-fail: true
+    input:
+      config:
+        environment_variables_map:
+          GAMES_SERVICE: 'yandex'
+          RERUNS_COUNT: '3'
+          FILTERED_TESTS: 'tests/admin/admin_module_developer_tests.py'
+        cmd_line: *common_cmd_line
+
+  autotest_playhop_prestable_stage:
+    title: 'Run [all] Playhop autotests in [prestable]'
+    task: common/misc/run_command
+    requirements:
+      sandbox:
+        semaphores:
+          acquires:
+            - name: 'GAMES_AUTO_BASIC_RELEASE_SEMAPHORE'
+    runtime:
+      get-output-on-fail: true
+    input:
+      config:
+        environment_variables_map:
+          GAMES_SERVICE: 'playhop'
+          RERUNS_COUNT: '3'
+        cmd_line: *common_cmd_line
+
+  autotest_awg_prestable_stage:
+    title: 'Run [all] AllWebGames autotests in [prestable]'
+    task: common/misc/run_command
+    requirements:
+      sandbox:
+        semaphores:
+          acquires:
+            - name: 'GAMES_AUTO_BASIC_RELEASE_SEMAPHORE'
+    runtime:
+      get-output-on-fail: true
+    input:
+      config:
+        environment_variables_map:
+          GAMES_SERVICE: 'allwebgames'
+          RERUNS_COUNT: '3'
+        cmd_line: *common_cmd_line
+

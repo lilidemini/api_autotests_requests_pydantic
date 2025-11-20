@@ -1,0 +1,236 @@
+any:
+  common_cmd_line_allure: &common_cmd_line_allure |
+    cd games/qa/qa_tests
+    pip3 install -r requirements.txt
+    chmod +x ./micromanagers/ext/allurectl_linux_amd64
+    export ALLURE_TOKEN=$ALLURE_TO_TOKEN
+    export ALLURE_RESULTS=$RESULT_RESOURCES_PATH/allure-results
+    ./micromanagers/ext/allurectl_linux_amd64 watch -- pytest -v --sw-oauth=$ROBOT_SW_OAUTH --games_env=$GAMES_ENV --games_service=$GAMES_SERVICE --crowd_pwd=$ROBOT_PASSWORD --alluredir=$RESULT_RESOURCES_PATH/allure-results --reruns=$RERUNS_COUNT -n=$DYN_PARALLEL_PROD --testcop_publish=true --testcop_oauth=$TESTCOP_OAUTH --testcop_skip=true --dist loadgroup --enable_headless=$ENABLE_HEADLESS
+    exit_code=$?
+    mkdir $RESULT_RESOURCES_PATH/allure-report
+    allure generate $RESULT_RESOURCES_PATH/allure-results -o $RESULT_RESOURCES_PATH/allure-report
+    echo "{\"id\":\"testcop-badge\", \"module\":\"TESTCOP\", \"url\":\"https://testcop.si.yandex-team.ru/task/$SANDBOX_TASK_ID\", \"text\": \"Testcop report\", \"status\": \"SUCCESSFUL\"}" > "$RESULT_BADGES_PATH/testcop-badge"
+    [ $exit_code -eq 0 ] && echo "Exit code $exit_code" || exit $exit_code
+
+  common_cmd_line: &common_cmd_line |
+    cd games/qa/qa_tests
+    pip3 install -r requirements.txt
+    pytest -v $FILTERED_TESTS --sw-oauth=$ROBOT_SW_OAUTH --games_env=$GAMES_ENV --games_service=$GAMES_SERVICE --crowd_pwd=$ROBOT_PASSWORD --alluredir=$RESULT_RESOURCES_PATH/allure-results --reruns=$RERUNS_COUNT -n=$DYN_PARALLEL_PROD --testcop_publish=true --testcop_oauth=$TESTCOP_OAUTH --testcop_skip=true --dist loadgroup --enable_headless=$ENABLE_HEADLESS
+    exit_code=$?
+    mkdir $RESULT_RESOURCES_PATH/allure-report
+    allure generate $RESULT_RESOURCES_PATH/allure-results -o $RESULT_RESOURCES_PATH/allure-report
+    echo "{\"id\":\"testcop-badge\", \"module\":\"TESTCOP\", \"url\":\"https://testcop.si.yandex-team.ru/task/$SANDBOX_TASK_ID\", \"text\": \"Testcop report\", \"status\": \"SUCCESSFUL\"}" > "$RESULT_BADGES_PATH/testcop-badge"
+    [ $exit_code -eq 0 ] && echo "Exit code $exit_code" || exit $exit_code
+
+  common_cmd_line_small: &common_cmd_line_small |
+    cd games/qa/qa_tests
+    pip3 install -r requirements.txt
+    pytest -v --sw-oauth=$ROBOT_SW_OAUTH --games_env=$GAMES_ENV --games_service=$GAMES_SERVICE --crowd_pwd=$ROBOT_PASSWORD --alluredir=$RESULT_RESOURCES_PATH/allure-results --reruns=$RERUNS_COUNT -n=$DYN_PARALLEL_SMALL --testcop_publish=true --testcop_oauth=$TESTCOP_OAUTH --testcop_skip=true --dist loadgroup --enable_headless=$ENABLE_HEADLESS
+    exit_code=$?
+    mkdir $RESULT_RESOURCES_PATH/allure-report
+    allure generate $RESULT_RESOURCES_PATH/allure-results -o $RESULT_RESOURCES_PATH/allure-report
+    echo "{\"id\":\"testcop-badge\", \"module\":\"TESTCOP\", \"url\":\"https://testcop.si.yandex-team.ru/task/$SANDBOX_TASK_ID\", \"text\": \"Testcop report\", \"status\": \"SUCCESSFUL\"}" > "$RESULT_BADGES_PATH/testcop-badge"
+    [ $exit_code -eq 0 ] && echo "Exit code $exit_code" || exit $exit_code
+
+  common_cmd_line_browsers: &common_cmd_line_browsers |
+    cd games/qa/qa_tests
+    pip3 install -r requirements.txt
+    pytest -v -m sanity --sw-oauth=$ROBOT_SW_OAUTH --games_browser=$GAMES_BROWSER --games_env=$GAMES_ENV --games_service=$GAMES_SERVICE --crowd_pwd=$ROBOT_PASSWORD --alluredir=$RESULT_RESOURCES_PATH/allure-results --reruns=$RERUNS_COUNT -n=6 --testcop_publish=true --testcop_oauth=$TESTCOP_OAUTH --testcop_skip=true --dist loadgroup --enable_headless=$ENABLE_HEADLESS
+    exit_code=$?
+    mkdir $RESULT_RESOURCES_PATH/allure-report
+    allure generate $RESULT_RESOURCES_PATH/allure-results -o $RESULT_RESOURCES_PATH/allure-report
+    echo "{\"id\":\"testcop-badge\", \"module\":\"TESTCOP\", \"url\":\"https://testcop.si.yandex-team.ru/task/$SANDBOX_TASK_ID\", \"text\": \"Testcop report\", \"status\": \"SUCCESSFUL\"}" > "$RESULT_BADGES_PATH/testcop-badge"
+    [ $exit_code -eq 0 ] && echo "Exit code $exit_code" || exit $exit_code
+
+jobs:
+  autotest_games_crowdtest_stage:
+    title: 'Run [all] Games autotests in [crowdtest]'
+    task: common/misc/run_command
+    requirements:
+      sandbox:
+        semaphores:
+          acquires:
+            - name: 'GAMES_AUTO_BASIC_RELEASE_SEMAPHORE'
+    runtime:
+      get-output-on-fail: true
+    input:
+      config:
+        environment_variables_map:
+          GAMES_ENV: 'crowdtest'
+          GAMES_SERVICE: 'yandex'
+          RERUNS_COUNT: '2'
+          ALLURE_ENDPOINT: 'https://allure-testops.yandex-team.ru'
+          ALLURE_PROJECT_ID: '29'
+          ALLURE_LAUNCH_TAGS: 'crowdtest, release'
+          ALLURE_LAUNCH_NAME: "Autotests on Crowdtest [full]: ${context.job_started_at}"
+        cmd_line: *common_cmd_line_allure
+
+  autotest_playhop_crowdtest_stage:
+    title: 'Run [all] Playhop autotests in [crowdtest]'
+    task: common/misc/run_command
+    requirements:
+      sandbox:
+        semaphores:
+          acquires:
+            - name: 'GAMES_AUTO_BASIC_RELEASE_SEMAPHORE'
+    runtime:
+      get-output-on-fail: true
+    input:
+      config:
+        environment_variables_map:
+          GAMES_ENV: 'crowdtest'
+          GAMES_SERVICE: 'playhop'
+          RERUNS_COUNT: '2'
+          ALLURE_ENDPOINT: 'https://allure-testops.yandex-team.ru'
+          ALLURE_PROJECT_ID: '83'
+          ALLURE_LAUNCH_TAGS: 'crowdtest, release'
+          ALLURE_LAUNCH_NAME: "Autotests on Crowdtest [full]: ${context.job_started_at}"
+        cmd_line: *common_cmd_line_allure
+
+  autotest_awg_crowdtest_stage:
+    title: 'Run [all] AllWebGames autotests in [crowdtest]'
+    task: common/misc/run_command
+    requirements:
+      sandbox:
+        semaphores:
+          acquires:
+            - name: 'GAMES_AUTO_BASIC_RELEASE_SEMAPHORE'
+    runtime:
+      get-output-on-fail: true
+    input:
+      config:
+        environment_variables_map:
+          GAMES_ENV: 'crowdtest'
+          GAMES_SERVICE: 'allwebgames'
+          RERUNS_COUNT: '2'
+        cmd_line: *common_cmd_line
+
+  autotest_wowspiele_crowdtest_stage:
+    title: 'Run [all] WowSpiele autotests in [crowdtest]'
+    task: common/misc/run_command
+    requirements:
+      sandbox:
+        semaphores:
+          acquires:
+            - name: 'GAMES_AUTO_BASIC_RELEASE_SEMAPHORE'
+    runtime:
+      get-output-on-fail: true
+    input:
+      config:
+        environment_variables_map:
+          GAMES_ENV: 'crowdtest'
+          GAMES_SERVICE: 'wowspiele'
+          RERUNS_COUNT: '2'
+        cmd_line: *common_cmd_line
+
+  autotest_gametok_crowdtest_stage:
+    title: 'Run [all] Gametok autotests in [crowdtest]'
+    task: common/misc/run_command
+    requirements:
+      sandbox:
+        semaphores:
+          acquires:
+            - name: 'GAMES_AUTO_SMALL_RELEASE_SEMAPHORE'
+    runtime:
+      get-output-on-fail: true
+    input:
+      config:
+        environment_variables_map:
+          GAMES_ENV: 'crowdtest'
+          GAMES_SERVICE: 'gametok'
+          RERUNS_COUNT: '2'
+        cmd_line: *common_cmd_line_small
+
+  autotest_juegocasa_crowdtest_stage:
+    title: 'Run [all] JuegoCasa autotests in [crowdtest]'
+    task: common/misc/run_command
+    requirements:
+      sandbox:
+        semaphores:
+          acquires:
+            - name: 'GAMES_AUTO_BASIC_RELEASE_SEMAPHORE'
+    runtime:
+      get-output-on-fail: true
+    input:
+      config:
+        environment_variables_map:
+          GAMES_ENV: 'crowdtest'
+          GAMES_SERVICE: 'juegocasa'
+          RERUNS_COUNT: '2'
+        cmd_line: *common_cmd_line
+
+  autotest_yango_crowdtest_stage:
+    title: 'Run [all] Yango autotests in [crowdtest]'
+    task: common/misc/run_command
+    requirements:
+      sandbox:
+        semaphores:
+          acquires:
+            - name: 'GAMES_AUTO_BASIC_RELEASE_SEMAPHORE'
+    runtime:
+      get-output-on-fail: true
+    input:
+      config:
+        environment_variables_map:
+          GAMES_ENV: 'crowdtest'
+          GAMES_SERVICE: 'yango'
+          RERUNS_COUNT: '2'
+          FILTERED_TESTS: '-m sanity'
+        cmd_line: *common_cmd_line
+
+  autotest_yabro_smoke_crowdtest_stage:
+    title: 'Run YaBro [basic] autotests in [crowdtest]'
+    task: common/misc/run_command
+    requirements:
+      sandbox:
+        semaphores:
+          acquires:
+            - name: 'GAMES_AUTO_SMALL_RELEASE_SEMAPHORE'
+    runtime:
+      get-output-on-fail: true
+    input:
+      config:
+        environment_variables_map:
+          GAMES_ENV: 'crowdtest'
+          GAMES_SERVICE: 'yandex'
+          GAMES_BROWSER: 'yabro'
+          RERUNS_COUNT: '2'
+        cmd_line: *common_cmd_line_browsers
+
+  autotest_edge_smoke_crowdtest_stage:
+    title: 'Run Edge [basic] autotests in [crowdtest]'
+    task: common/misc/run_command
+    requirements:
+      sandbox:
+        semaphores:
+          acquires:
+            - name: 'GAMES_AUTO_SMALL_RELEASE_SEMAPHORE'
+    runtime:
+      get-output-on-fail: true
+    input:
+      config:
+        environment_variables_map:
+          GAMES_ENV: 'crowdtest'
+          GAMES_SERVICE: 'yandex'
+          GAMES_BROWSER: 'edge'
+          RERUNS_COUNT: '2'
+        cmd_line: *common_cmd_line_browsers
+
+  autotest_old_chrome_smoke_crowdtest_stage:
+    title: 'Run Old Chrome [basic] autotests in [crowdtest]'
+    task: common/misc/run_command
+    requirements:
+      sandbox:
+        semaphores:
+          acquires:
+            - name: 'GAMES_AUTO_SMALL_RELEASE_SEMAPHORE'
+    runtime:
+      get-output-on-fail: true
+    input:
+      config:
+        environment_variables_map:
+          GAMES_ENV: 'crowdtest'
+          GAMES_SERVICE: 'yandex'
+          GAMES_BROWSER: 'old_chrome'
+          RERUNS_COUNT: '2'
+        cmd_line: *common_cmd_line_browsers

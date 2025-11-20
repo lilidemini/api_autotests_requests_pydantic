@@ -1,0 +1,1 @@
+test_dist_app_page_displaying_ads_mapping = '''https://tms.yandex-team.ru/projects/servicegames/testcases?sortBy=%5B%7B%22column%22%3A+%22priority%22%2C+%22order%22%3A+%22asc%22%7D%5D&qlFilter=%7B%22cf%22%3A+%7B%22automated%22%3A+%7B%22%24eq%22%3A+%22test_mocked_adv_dist_app%3A%3Atest_dist_app_page_displaying_ads%22%7D%7D%7D'''

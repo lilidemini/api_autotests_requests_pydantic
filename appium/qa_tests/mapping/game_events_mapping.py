@@ -1,0 +1,1 @@
+test_game_events_metrika_mapping = '''https://tms.yandex-team.ru/projects/servicegames/testcases?sortBy=%5B%7B%22column%22%3A+%22priority%22%2C+%22order%22%3A+%22asc%22%7D%5D&qlFilter=%7B%22cf%22%3A+%7B%22automated%22%3A+%7B%22%24eq%22%3A+%22test_game_events%3A%3Atest_game_events_metrika%22%7D%7D%7D'''

@@ -1,0 +1,66 @@
+any:
+  common_cmd_line: &common_cmd_line |
+    cd games/qa/qa_tests
+    pip3 install -r requirements.txt
+    pytest $FILTERED_TESTS -v --sw-oauth=$ROBOT_SW_OAUTH --games_service=$GAMES_SERVICE --custom_url=$CUSTOM_URL --games_env=$GAMES_ENV --crowd_pwd=$ROBOT_PASSWORD --alluredir=$RESULT_RESOURCES_PATH/allure-results --reruns=$RERUNS_COUNT -n=$DYN_PARALLEL --api_token=$AT_API_TOKEN --api_token_testing=$AT_API_TOKEN_TESTING --testcop_oauth=$TESTCOP_OAUTH --testcop_skip=true --dist loadgroup --enable_headless=$ENABLE_HEADLESS
+    exit_code=$?
+    mkdir $RESULT_RESOURCES_PATH/allure-report
+    allure generate $RESULT_RESOURCES_PATH/allure-results -o $RESULT_RESOURCES_PATH/allure-report
+    [ $exit_code -eq 0 ] && echo "Exit code $exit_code" || exit $exit_code
+
+jobs:
+  autotest_games_crowd_pull:
+    title: 'Games autotests in [crowd-pull]'
+    task: common/misc/run_command
+    runtime:
+      get-output-on-fail: true
+    input:
+      config:
+        environment_variables_map:
+          GAMES_SERVICE: 'yandex'
+          GAMES_ENV: 'crowdtest'
+          RERUNS_COUNT: '2'
+          FILTERED_TESTS: ''
+        cmd_line: *common_cmd_line
+
+  autotest_playhop_crowd_pull:
+    title: 'Playhop autotests in [crowd-pull]'
+    task: common/misc/run_command
+    runtime:
+      get-output-on-fail: true
+    input:
+      config:
+        environment_variables_map:
+          GAMES_SERVICE: 'playhop'
+          GAMES_ENV: 'crowdtest'
+          RERUNS_COUNT: '2'
+          FILTERED_TESTS: ''
+        cmd_line: *common_cmd_line
+
+  autotest_games_full_buy_testing_pull:
+    title: '[full-buy] Games autotests in [testing-pull]'
+    task: common/misc/run_command
+    runtime:
+      get-output-on-fail: true
+    input:
+      config:
+        environment_variables_map:
+          GAMES_SERVICE: 'yandex'
+          GAMES_ENV: 'testing'
+          RERUNS_COUNT: '2'
+          FILTERED_TESTS: 'tests/currency/test_full_buy.py tests/currency/test_full_buy_in_app.py'
+        cmd_line: *common_cmd_line
+
+  autotest_playhop_full_buy_testing_pull:
+    title: '[full-buy] Playhop autotests in [testing-pull]'
+    task: common/misc/run_command
+    runtime:
+      get-output-on-fail: true
+    input:
+      config:
+        environment_variables_map:
+          GAMES_SERVICE: 'playhop'
+          GAMES_ENV: 'testing'
+          RERUNS_COUNT: '2'
+          FILTERED_TESTS: 'tests/currency/test_full_buy.py tests/currency/test_full_buy_in_app.py'
+        cmd_line: *common_cmd_line

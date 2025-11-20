@@ -1,0 +1,203 @@
+any:
+  common_cmd_line_proxy: &common_cmd_line_proxy |
+    cd games/qa/qa_tests
+    pip3 install -r requirements.txt
+    pytest tests/international/proxy*.py -v --sw-oauth=$ROBOT_SW_OAUTH --games_env=production --games_service=$GAMES_SERVICE --crowd_pwd=$ROBOT_PASSWORD --alluredir=$RESULT_RESOURCES_PATH/allure-results --reruns=2 -n=$DYN_PARALLEL --crowd_webauth_token=$CROWD_WEBAUTH_TOKEN --animals_proxy_port=$PROXY_PORT --tvm_secret=$TVM_SECRET --testcop_publish=true --testcop_oauth=$TESTCOP_OAUTH --testcop_skip=true --dist loadgroup --enable_headless=$ENABLE_HEADLESS
+    exit_code=$?
+    mkdir $RESULT_RESOURCES_PATH/allure-report
+    allure generate $RESULT_RESOURCES_PATH/allure-results -o $RESULT_RESOURCES_PATH/allure-report
+    echo "{\"id\":\"testcop-badge\", \"module\":\"TESTCOP\", \"url\":\"https://testcop.si.yandex-team.ru/task/$SANDBOX_TASK_ID\", \"text\": \"Testcop report\", \"status\": \"SUCCESSFUL\"}" > "$RESULT_BADGES_PATH/testcop-badge"
+    python utilities/ci/parse_allure_case.py --resource=$RESULT_RESOURCES_PATH/ --report=allure-report --games_service=$GAMES_SERVICE
+    [ $exit_code -eq 0 ] && echo "Exit code $exit_code" || exit $exit_code
+
+  common_cmd_line: &common_cmd_line |
+    cd games/qa/qa_tests
+    pip3 install -r requirements.txt
+    pytest -v --sw-oauth=$ROBOT_SW_OAUTH --games_env=production --alluredir=$RESULT_RESOURCES_PATH/allure-results --reruns=2 -n=$DYN_PARALLEL --games_service=$GAMES_SERVICE --testcop_publish=true --testcop_oauth=$TESTCOP_OAUTH --testcop_skip=true --dist loadgroup --enable_headless=$ENABLE_HEADLESS
+    exit_code=$?
+    mkdir $RESULT_RESOURCES_PATH/allure-report
+    allure generate $RESULT_RESOURCES_PATH/allure-results -o $RESULT_RESOURCES_PATH/allure-report
+    echo "{\"id\":\"testcop-badge\", \"module\":\"TESTCOP\", \"url\":\"https://testcop.si.yandex-team.ru/task/$SANDBOX_TASK_ID\", \"text\": \"Testcop report\", \"status\": \"SUCCESSFUL\"}" > "$RESULT_BADGES_PATH/testcop-badge"
+    [ $exit_code -eq 0 ] && echo "Exit code $exit_code" || exit $exit_code
+
+  extra_attach_failed_cases: &extra_attach_failed_cases
+    result_resources:
+      - path: 'cases.txt'
+        description: 'Failed cases'
+        type: OTHER_RESOURCE
+        compression_type: none
+        optional: true
+        ci_badge: true
+    direct_output_links: true
+
+jobs:
+  autotest_games_proxy_weekly_stage:
+    title: 'Games [international proxy] autotests in [production]'
+    task: common/misc/run_command
+    requirements:
+      sandbox:
+        semaphores:
+          acquires:
+            - name: 'GAMES_AUTO_MEDIUM_SEMAPHORE'
+    runtime:
+      get-output-on-fail: true
+    input:
+      config:
+        environment_variables_map:
+          GAMES_SERVICE: 'yandex'
+          PROXY_PORT: '4014'
+        cmd_line: *common_cmd_line_proxy
+        <<: *extra_attach_failed_cases
+
+  autotest_playhop_proxy_weekly_stage:
+    title: 'Playhop [international proxy] autotests in [production]'
+    task: common/misc/run_command
+    requirements:
+      sandbox:
+        semaphores:
+          acquires:
+            - name: 'GAMES_AUTO_MEDIUM_SEMAPHORE'
+    runtime:
+      get-output-on-fail: true
+    input:
+      config:
+        environment_variables_map:
+          GAMES_SERVICE: 'playhop'
+          PROXY_PORT: '4014'
+        cmd_line: *common_cmd_line_proxy
+        <<: *extra_attach_failed_cases
+
+  autotest_awg_proxy_weekly_stage:
+    title: 'AllWebGames [international proxy] autotests in [production]'
+    task: common/misc/run_command
+    requirements:
+      sandbox:
+        semaphores:
+          acquires:
+            - name: 'GAMES_AUTO_MEDIUM_SEMAPHORE'
+    runtime:
+      get-output-on-fail: true
+    input:
+      config:
+        environment_variables_map:
+          GAMES_SERVICE: 'allwebgames'
+          PROXY_PORT: '4014'
+        cmd_line: *common_cmd_line_proxy
+        <<: *extra_attach_failed_cases
+
+  autotest_gametok_proxy_weekly_stage:
+    title: 'Gametok [international proxy] autotests in [production]'
+    task: common/misc/run_command
+    requirements:
+      sandbox:
+        semaphores:
+          acquires:
+            - name: 'GAMES_AUTO_MEDIUM_SEMAPHORE'
+    runtime:
+      get-output-on-fail: true
+    input:
+      config:
+        environment_variables_map:
+          GAMES_SERVICE: 'gametok'
+          PROXY_PORT: '4018'
+        cmd_line: *common_cmd_line_proxy
+        <<: *extra_attach_failed_cases
+
+  autotest_wowspiele_proxy_weekly_stage:
+    title: 'WowSpiele [international proxy] autotests in [production]'
+    task: common/misc/run_command
+    requirements:
+      sandbox:
+        semaphores:
+          acquires:
+            - name: 'GAMES_AUTO_MEDIUM_SEMAPHORE'
+    runtime:
+      get-output-on-fail: true
+    input:
+      config:
+        environment_variables_map:
+          GAMES_SERVICE: 'wowspiele'
+          PROXY_PORT: '4014'
+        cmd_line: *common_cmd_line_proxy
+        <<: *extra_attach_failed_cases
+
+  autotest_juegocasa_proxy_weekly_stage:
+    title: 'JuegoCasa [international proxy] autotests in [production]'
+    task: common/misc/run_command
+    requirements:
+      sandbox:
+        semaphores:
+          acquires:
+            - name: 'GAMES_AUTO_MEDIUM_SEMAPHORE'
+    runtime:
+      get-output-on-fail: true
+    input:
+      config:
+        environment_variables_map:
+          GAMES_SERVICE: 'juegocasa'
+          PROXY_PORT: '4016'
+        cmd_line: *common_cmd_line_proxy
+        <<: *extra_attach_failed_cases
+
+  autotest_awg_weekly_stage:
+    title: 'AllWebGames autotests in [production]'
+    task: common/misc/run_command
+    runtime:
+      get-output-on-fail: true
+    input:
+      config:
+        environment_variables_map:
+          GAMES_SERVICE: 'allwebgames'
+        cmd_line: *common_cmd_line
+        <<: *extra_attach_failed_cases
+
+  autotest_gametok_weekly_stage:
+    title: 'Gametok autotests in [production]'
+    task: common/misc/run_command
+    requirements:
+      sandbox:
+        semaphores:
+          acquires:
+            - name: 'GAMES_AUTO_MEDIUM_SEMAPHORE'
+    runtime:
+      get-output-on-fail: true
+    input:
+      config:
+        environment_variables_map:
+          GAMES_SERVICE: 'gametok'
+        cmd_line: *common_cmd_line
+        <<: *extra_attach_failed_cases
+
+  autotest_wowspiele_weekly_stage:
+    title: 'WowSpiele autotests in [production]'
+    task: common/misc/run_command
+    requirements:
+      sandbox:
+        semaphores:
+          acquires:
+            - name: 'GAMES_AUTO_MEDIUM_SEMAPHORE'
+    runtime:
+      get-output-on-fail: true
+    input:
+      config:
+        environment_variables_map:
+          GAMES_SERVICE: 'wowspiele'
+        cmd_line: *common_cmd_line
+        <<: *extra_attach_failed_cases
+
+  autotest_juegocasa_weekly_stage:
+    title: 'JuegoCasa autotests in [production]'
+    task: common/misc/run_command
+    requirements:
+      sandbox:
+        semaphores:
+          acquires:
+            - name: 'GAMES_AUTO_MEDIUM_SEMAPHORE'
+    runtime:
+      get-output-on-fail: true
+    input:
+      config:
+        environment_variables_map:
+          GAMES_SERVICE: 'juegocasa'
+        cmd_line: *common_cmd_line
+        <<: *extra_attach_failed_cases

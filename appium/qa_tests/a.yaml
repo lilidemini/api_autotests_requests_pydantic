@@ -1,0 +1,1715 @@
+service: yandex-game-store
+title: Games E2E Autotests
+arcanum:
+  review:
+    disabling_policy: denied
+    auto_assign: true
+    ignore_self_ship: true
+    min_approvers_count: 2
+    required: true
+    groups:
+      - name: functional-testers
+        roles:
+          - "yandex-game-store:@id=45, !yandex-game-store:@id=46"
+          - "yandex-game-store:@id=46"
+      - name: functional-testers-without-duty
+        roles: "yandex-game-store:@scope=testing, !yandex-game-store:@scope=on_duty_now"
+    rules:
+      - reviewers:
+          - name: functional-testers
+            ship: 2
+            assign: 2
+  auto_merge:
+    enabled: false
+    requirements:
+      - system: arcanum
+        type: comment_issues_closed
+        disabling_policy: denied
+      - system: arcanum
+        type: st_issue_linked
+        disabling_policy: need_reason
+        data:
+          in_commit_message: true
+      - system: no-conflicts
+        type: "No conflicts"
+        disabling_policy: denied
+      - system: CI
+        type: "games/qa/qa_tests: Run Autotests PR Check"
+        disabling_policy: need_reason
+        filters:
+          paths:
+            included: [ '/utilities/**', '/data/**', '/pages/**' ]
+            excluded: [ '/utilities/admin_methods/**', '/pages/admin_dev_pages.py' ]
+      - system: CI
+        type: "ci/pciexpress: Arcadia PCI DSS"
+        on-demand: true
+        required: false
+        override_policy: override
+
+shared:
+  run-autotest-config: &run-autotest-config
+    arc_mount_config:
+      enabled: true
+    logs_config:
+      redirect_stderr_to_stdout: true
+      stdout_ci_badge: true
+      add_timestamp: true
+    secret_environment_variables:
+      - key: ROBOT_PASSWORD
+        secret_spec:
+          uuid: sec-01h9r1404yckye0kgn7ecphgwb
+          key: crowd-password
+      - key: ROBOT_SW_OAUTH
+        secret_spec:
+          uuid: sec-01h9r1404yckye0kgn7ecphgwb
+          key: surfwax-oauth-temp # При изменении - заменить ключ
+      - key: TESTCOP_OAUTH
+        secret_spec:
+          uuid: sec-01h9r1404yckye0kgn7ecphgwb
+          key: testcop-token
+      - key: TVM_SECRET
+        secret_spec:
+          uuid: sec-01hp49cs23ra4eb0mc1n56hwpd
+          key: client_secret
+      - key: TESTCOP_OAUTH
+        secret_spec:
+          uuid: sec-01h9r1404yckye0kgn7ecphgwb
+          key: testcop-token
+      - key: AT_API_TOKEN
+        secret_spec:
+          uuid: sec-01h9r1404yckye0kgn7ecphgwb
+          key: test-api-token-prest
+      - key: AT_API_TOKEN_TESTING
+        secret_spec:
+          uuid: sec-01h9r1404yckye0kgn7ecphgwb
+          key: test-api-token-testing
+      - key: ADMIN_TOKEN
+        secret_spec:
+          uuid: sec-01h9r1404yckye0kgn7ecphgwb
+          key: test-admin-token
+      - key: ALLURE_TO_TOKEN
+        secret_spec:
+          uuid: sec-01gv55wn6bkxe7jdv0a77pykn6
+          key: robot-writer_api_token
+      - key: DYN_PARALLEL_SMALL
+        secret_spec:
+          uuid: sec-01h9r1404yckye0kgn7ecphgwb
+          key: dyn-parallel-small
+      - key: DYN_PARALLEL
+        secret_spec:
+          uuid: sec-01h9r1404yckye0kgn7ecphgwb
+          key: dyn-parallel-medium
+      - key: DYN_PARALLEL_PROD
+        secret_spec:
+          uuid: sec-01h9r1404yckye0kgn7ecphgwb
+          key: dyn-parallel-prod
+      - key: CROWD_WEBAUTH_TOKEN
+        secret_spec:
+          uuid: sec-01htpyqezzq2tbxp7hfjmab2xt
+          key: webauth_oauth_token
+      - key: GDPR_FCCDCF
+        secret_spec:
+          uuid: sec-01h9r1404yckye0kgn7ecphgwb
+          key: GDPR_FCCDCF
+      - key: GDPR_FCNEC
+        secret_spec:
+          uuid: sec-01h9r1404yckye0kgn7ecphgwb
+          key: GDPR_FCNEC
+      - key: RSYA_ADV_MOCKS
+        secret_spec:
+          uuid: sec-01h9r1404yckye0kgn7ecphgwb
+          key: rsya_adv_mocks
+      - key: ENABLE_HEADLESS
+        secret_spec:
+          uuid: sec-01h9r1404yckye0kgn7ecphgwb
+          key: enable-headless
+      - key: TUS_TOKEN
+        secret_spec:
+          uuid: sec-01h9r1404yckye0kgn7ecphgwb
+          key: tus2-token
+    result_resources:
+      - path: 'allure-report'
+        description: 'Allure report'
+        type: ALLURE_REPORT
+        compression_type: none
+        optional: true
+        ci_badge: true
+        ci_badge_path: 'index.html'
+        ci_badge_module: ALLURE
+      - path: 'failures.txt'
+        description: 'Failures'
+        type: OTHER_RESOURCE
+        compression_type: none
+        optional: true
+        ci_badge: true
+    direct_output_links: true
+    result_badges:
+      - path: testcop-badge
+        optional: true
+
+ci:
+  includes:
+    release-jobs-crowd: games/qa/qa_tests/ci/release_crowd.a.yaml
+    release-jobs-crowd-proxy: games/qa/qa_tests/ci/release_crowd_proxy.a.yaml
+    release-jobs-prestable: games/qa/qa_tests/ci/release_prestable_backend.a.yaml
+    release-jobs-production: games/qa/qa_tests/ci/release_production.a.yaml
+    dev-jobs-crowd-pull: games/qa/qa_tests/ci/dev_crowd_pull.a.yaml
+    weekly-jobs-production: games/qa/qa_tests/ci/weekly_production.a.yaml
+    experiments-jobs: games/qa/qa_tests/ci/experiments.a.yaml
+    release-prestable-buy-jobs: games/qa/qa_tests/ci/release_prestable_buy.a.yaml
+    ml-experiments-jobs: games/qa/qa_tests/ci/ml_experiments.a.yaml
+    proxy-sanity-jobs: games/qa/qa_tests/ci/proxy_sanity.a.yaml
+  secret: sec-01d1bfjppv0hgb0ztwvyc1vh87 # robot-games
+  runtime: # Где запускать flow
+    sandbox:
+      owner: GAMES # Квота в Sandbox (https://sandbox.yandex-team.ru/admin/groups/GAMES/)
+      kill-timeout: 1h 30m
+  on-demand-auto: # для автоматического запуска on-demand action-а при соблюдении условий
+    - abs-paths: games/qa/qa_tests/**
+      tags: review-flow
+  actions:
+    main-action: # Уникальный идентификатор действия (может совпадать с flow, если нет старого раздела triggers)
+      title: "Run Autotests PR Check"
+      flow: main-flow # Название запускаемого flow
+      triggers:
+        - on: pr # Запускать flow при обновлении пуллреквеста в trunk
+        - on: commit
+          on-demand: true
+    review-action:
+      title: "Run Neuro Review"
+      flow: review-flow
+      tags: review-flow
+      triggers:
+        - on: pr
+          into:
+            - trunk
+          required: false
+          on-demand: true
+          filters:
+            - deny-abs-paths: [ '**/*.testpalm.yml' ]
+    release-crowdtest-autotests-flow:
+      flow: release-crowdtest-autotests-flow
+    release-crowdtest-international-autotests-flow:
+      flow: release-crowdtest-international-autotests-flow
+    release-prestable-buy-autotests-flow:
+      flow: release-prestable-buy-autotests-flow
+    release-production-autotests-flow:
+      flow: release-production-autotests-flow
+    release-backend-autotests-flow:
+      flow: release-backend-autotests-flow
+    release-frontend-admin-autotests-flow:
+      flow: release-frontend-admin-autotests-flow
+    release-backend-sanity-autotests-flow:
+      flow: release-backend-sanity-autotests-flow
+    release-backend-component-autotests-flow:
+      flow: release-backend-component-autotests-flow
+    custom-params-autotests-flow:
+      flow: custom-params-autotests-flow
+      flow-vars-ui:
+        schema:
+          # json-схема
+          required: [ stage, maxfail_count ]
+          type: object
+          properties:
+            stage:
+              title: Окружение
+              type: string
+              enum:
+                - testing
+                - prestable
+                - crowdtest
+                - production
+              default: testing
+            games_service:
+              title: Запустить на выбранном сервисе (домене)
+              description: Выбрать сервис для запуска (в случае custom url - выбранный сервис будет приоритетнее)
+              type: string
+              enum:
+                - yandex
+                - playhop
+                - allwebgames
+                - gametok
+                - wowspiele
+                - juegocasa
+                - yango
+              default: yandex
+            custom_url:
+              type: string
+              default: ""
+            games_exps:
+              type: string
+              default: "1"
+            exact_tests:
+              type: string
+              default: ""
+            maxfail_count:
+              title: Максимальное количество ошибок
+              description: Можно указать максимальное количество ошибок, после которого прогон будет принудительно остановлен
+              type: integer
+              default: 150
+            testcop:
+              title: Использовать скипы из Testcop
+              description: Если включить эту галку - заскипанные тесты не будут выполняться
+              type: boolean
+              default: true
+            testcop_publish:
+              title: Отправлять данные в Testcop
+              description: Если включить эту галку - прогон отправится в Testcop (и тесты можно будет заскипать)
+              type: boolean
+              default: false
+            custom_distribution:
+              title: (exp) Включить экспериментальную параллелизацию тестов
+              description: (experimental!) При включении тесты будут распределяться по потокам в параллели более равномерно (2 теста в момент времени на каждом воркере с общей очередью вместо распределения всех тестов сразу)
+              type: boolean
+              default: true
+            old_browsers:
+              title: Запустить автотесты на старых браузерах (Chrome, Edge, YaBro)
+              description: Внимание! Не все тесты работают на старых браузерах и лучше всегда запускать Exact test. Чтобы запустить sanity-тесты, необходимо в Exact tests написать -m sanity
+              type: object
+              properties:
+                browser_choice:
+                  title: Доступные браузеры
+                  type: string
+                  items:
+                    type: string
+                    enum:
+                      - old_chrome
+                      - yabro
+                      - edge
+
+    admin-autotests-flow:
+      flow: admin-autotests-flow
+      flow-vars-ui:
+        schema:
+          # json-схема
+          required: [ stage ]
+          type: object
+          properties:
+            stage:
+              title: Окружение
+              type: string
+              enum:
+                - prestable
+                - testing
+              default: prestable
+            custom_url:
+              type: string
+              default: ""
+            exact_tests:
+              type: string
+              default: "tests/admin/admin_module_developer_tests.py"
+            testcop_skip:
+              title: Использовать скипы из Testcop
+              description: Если включить эту галку - заскипанные тесты не будут выполняться
+              type: boolean
+              default: true
+            testcop_publish:
+              title: Отправлять данные в Testcop
+              description: Если включить эту галку - прогон отправится в Testcop (и тесты можно будет заскипать)
+              type: boolean
+              default: false
+
+    exp-games-playhop-flow:
+      flow: exp-games-playhop-flow
+      flow-vars-ui:
+        schema:
+          # json-схема
+          required: [ stage ]
+          type: object
+          properties:
+            stage:
+              title: Окружение
+              type: string
+              enum:
+                - crowdtest
+                - production
+              default: production
+            custom_url:
+              title: Crowd pull url
+              description: В качестве Custom URL можно передать crowd pull-стенд
+              type: string
+              default: ""
+            games_exps:
+              type: string
+              default: "1"
+            platform:
+              title: Платформа
+              type: string
+              enum:
+                - desktop
+                - mobile
+                - all
+              default: all
+            run_all_tests:
+              title: Основной сьют (РФ)
+              type: boolean
+              default: true
+            exact_tests:
+              type: string
+              default: ""
+            proxy:
+              title: Международные тесты
+              type: object
+              properties:
+                run_proxy_tests:
+                  title: Запустить?
+                  type: boolean
+                  default: false
+                proxy_port:
+                  title: Proxy порт
+                  description: Порт из https://animals.yandex-team.ru/credentials определяет страну запуска, по умолчанию - Саудовская Аравия
+                  type: string
+                  default: "4014"
+                crowd_webauth_token:
+                  title: Персональный webauth_oauth_token
+                  description: Для запуска на crowd окружении обязательно нужно передать свой личный webauth_oauth_token из Cookies (скопировать значение токена из девтулс с кавычками и вставить в это поле, токен дает доступ только к краудтест окружению)
+                  type: string
+                  default: ""
+                exact_tests_proxy:
+                  description: Можно указать отдельный файл и/или тест внутри tests/international директории (по дефолту запустятся все файлы из нее)
+                  type: string
+                  default: "tests/international/proxy*.py"
+            extra_domains:
+              title: 20 доменов
+              type: object
+              properties:
+                domains:
+                  type: array
+                  items:
+                    type: string
+                    enum:
+                      - allwebgames
+                      - gametok
+                      - wowspiele
+                      - juegocasa
+                      - yango
+            testcop_skip:
+              title: Использовать скипы из Testcop
+              description: Если включить эту галку - заскипанные тесты не будут выполняться
+              type: boolean
+              default: true
+            testcop_publish:
+              title: Отправлять данные в Testcop
+              description: Если включить эту галку - прогон отправится в Testcop
+              type: boolean
+              default: false
+
+    ml-exp-games-flow:
+      flow: ml-exp-games-flow
+      flow-vars-ui:
+        schema:
+          # json-схема
+          type: object
+          properties:
+            games_exps:
+              type: string
+              default: "1"
+            run_all_tests:
+              title: Основной сьют (РФ)
+              type: boolean
+              default: true
+            exact_tests:
+              type: string
+              default: "tests/catalogue/test_catalogue.py tests/catalogue/test_sidebar.py tests/catalogue/test_international.py tests/game/test_similar.py"
+            platform:
+              title: Платформа
+              type: string
+              enum:
+                - desktop
+                - mobile
+                - all
+              default: all
+            proxy:
+              title: Международные тесты
+              type: object
+              properties:
+                run_proxy_tests:
+                  title: Запустить?
+                  type: boolean
+                  default: true
+                proxy_port:
+                  title: Proxy порт
+                  description: Порт из https://animals.yandex-team.ru/credentials определяет страну запуска, по умолчанию - Саудовская Аравия
+                  type: string
+                  default: "4014"
+                exact_tests_proxy:
+                  type: string
+                  default: "tests/international/proxy_catalogue_adv.py tests/international/proxy_filtered_content.py tests/international/proxy_game_page.py"
+            testcop_skip:
+              title: Использовать скипы из Testcop
+              description: Если включить эту галку - заскипанные тесты не будут выполняться
+              type: boolean
+              default: true
+            testcop_publish:
+              title: Отправлять данные в Testcop
+              description: Если включить эту галку - прогон отправится в Testcop (и тесты можно будет заскипать)
+              type: boolean
+              default: false
+
+    international-proxy-autotests-flow:
+      flow: international-proxy-autotests-flow
+      flow-vars-ui:
+        schema:
+          # json-схема
+          required: [ stage, proxy_port, exact_tests, maxfail_count ]
+          type: object
+          properties:
+            proxy_port:
+              title: Proxy порт
+              description: Порт из https://animals.yandex-team.ru/credentials определяет страну запуска, по умолчанию - Саудовская Аравия
+              type: string
+              default: "4014"
+            stage:
+              title: Окружение
+              type: string
+              enum:
+                - crowdtest
+                - production
+              default: production
+            custom_url:
+              title: Crowd pull url
+              description: В качестве Custom URL можно передать crowd pull-стенд
+              type: string
+              default: ""
+            games_service:
+              title: Запустить на выбранном сервисе (домене)
+              description: Выбрать сервис для запуска (в случае custom url - выбранный сервис будет приоритетнее)
+              type: string
+              enum:
+                - yandex
+                - playhop
+                - allwebgames
+                - gametok
+                - wowspiele
+                - juegocasa
+                - yango
+              default: yandex
+            games_exps:
+              type: string
+              default: "1"
+            exact_tests:
+              description: Можно указать отдельный файл и/или тест внутри tests/international директории (по дефолту запустятся все файлы из нее)
+              type: string
+              default: "tests/international/proxy*.py"
+            crowd_webauth_token:
+              title: Персональный webauth_oauth_token
+              description: Для запуска на crowd окружении обязательно нужно передать свой личный webauth_oauth_token из Cookies (скопировать значение токена из девтулс с кавычками и вставить в это поле, токен дает доступ только к краудтест окружению)
+              type: string
+              default: ""
+            maxfail_count:
+              title: Максимальное количество ошибок
+              description: Можно указать максимальное количество ошибок, после которого прогон будет принудительно остановлен
+              type: integer
+              default: 50
+            testcop_skip:
+              title: Использовать скипы из Testcop
+              description: Если включить эту галку - заскипанные тесты не будут выполняться
+              type: boolean
+              default: true
+            testcop_publish:
+              title: Отправлять данные в Testcop
+              description: Если включить эту галку - прогон отправится в Testcop
+              type: boolean
+              default: false
+
+    dev-testing-sanity-flow:
+      flow: dev-testing-sanity-flow
+      flow-vars-ui:
+        schema:
+          required: [ custom_url ]
+          type: object
+          properties:
+            stage:
+              title: Окружение
+              type: string
+              enum:
+                - testing
+                - crowdtest
+              default: testing
+            games_service:
+              title: Запустить на выбранном сервисе (домене)
+              description: Выбрать сервис для запуска (в случае custom url - выбранный сервис будет приоритетнее)
+              type: string
+              enum:
+                - yandex
+                - playhop
+                - allwebgames
+                - gametok
+                - wowspiele
+                - juegocasa
+              default: yandex
+            custom_url:
+              title: Pull url
+              description: В качестве Custom URL можно передать crowd/testing pull-стенд
+              type: string
+              default: ""
+
+    dev-crowd-pull-flow:
+      flow: dev-crowd-pull-flow
+
+    auto-exp-games-playhop-prod-flow:
+      flow: auto-exp-games-playhop-prod-flow
+
+    weekly-production-autotests-flow:
+      flow: weekly-production-autotests-flow
+      max-active: 1
+      schedule:
+        timezone: Europe/Moscow
+        cron: "00 03 * * SUN" # Запуск в 03:00 во временной зоне Europe/Moscow каждое воскресенье
+
+    proxy-sanity-adv-flow:
+      flow: proxy-sanity-adv-flow
+      flow-vars-ui:
+        schema:
+          # json-схема
+          required: [ stage ]
+          type: object
+          properties:
+            stage:
+              title: Окружение
+              type: string
+              enum:
+                - crowdtest
+                - production
+              default: production
+            custom_url:
+              title: Crowd pull url
+              description: В качестве Custom URL можно передать crowd pull-стенд
+              type: string
+              default: ""
+            games_exps:
+              type: string
+              default: "1"
+            proxy_port:
+              title: Proxy порт
+              description: Порт из https://animals.yandex-team.ru/credentials определяет страну запуска, по умолчанию - Саудовская Аравия
+              type: string
+              default: "4014"
+            crowd_webauth_token:
+              title: Персональный webauth_oauth_token
+              description: Для запуска на crowd окружении обязательно нужно передать свой личный webauth_oauth_token из Cookies (скопировать значение токена из девтулс с кавычками и вставить в это поле, токен дает доступ только к краудтест окружению)
+              type: string
+              default: ""
+            run_games:
+              title: Запустить в Яндекс Игры
+              type: boolean
+              default: true
+            run_playhop:
+              title: Запустить в Playhop
+              type: boolean
+              default: true
+            extra_domains:
+              title: 20 доменов
+              type: object
+              properties:
+                domains:
+                  type: array
+                  items:
+                    type: string
+                    enum:
+                      - allwebgames
+                      - gametok
+                      - wowspiele
+                      - juegocasa
+                      - yango
+            testcop_skip:
+              title: Использовать скипы из Testcop
+              description: Если включить эту галку - заскипанные тесты не будут выполняться
+              type: boolean
+              default: true
+
+
+  requirements:
+    cores: 4
+    ram: 16 GB
+    sandbox:
+      client_tags: SSD & INTEL_GOLD_6338
+      container_resource: 6820662841 # https://sandbox.yandex-team.ru/resource/<lxcContainerId>/view
+      dns: dns64 # Использовать NAT64
+      priority:
+        class: SERVICE
+        subclass: NORMAL
+
+  flows:
+    main-flow:
+      title: Run Autotests PR Check
+      jobs:
+        yatest_autotest_stage:
+          title: 'Run [sanity] autotests [testing]'
+          task: common/misc/run_command
+          requirements:
+            sandbox:
+              semaphores:
+                acquires:
+                  - name: 'GAMES_AUTO_MEDIUM_SEMAPHORE'
+          input:
+            config:
+              <<: *run-autotest-config
+              cmd_line: |
+                cd games/qa/qa_tests
+                pip3 install -r requirements.txt
+                pytest -m sanity -vs --reruns=2 --alluredir=$RESULT_RESOURCES_PATH/allure-results --games_env=testing --sw-oauth=$ROBOT_SW_OAUTH -n=$DYN_PARALLEL_SMALL --dist loadgroup --enable_headless=$ENABLE_HEADLESS
+                exit_code=$?
+                mkdir $RESULT_RESOURCES_PATH/allure-report
+                allure generate $RESULT_RESOURCES_PATH/allure-results -o $RESULT_RESOURCES_PATH/allure-report
+                [ $exit_code -eq 0 ] && echo "Exit code $exit_code" || exit $exit_code
+
+    review-flow:
+      title: Run Neuro Review
+      jobs:
+        auto-description:
+          title: Auto Description by LLM
+          task: projects/cml/quibbler
+          version: stable
+          attempts:
+            max: 3
+            backoff: exp
+            initial-backoff: 60s
+            max-backoff: 15m
+          kill-timeout: 20m
+          manual: false
+          input:
+            config:
+              pr_id: ${context.launch_pull_request_info.pull_request.id}
+              arcanum_token:
+                id: sec-01d1bfjppv0hgb0ztwvyc1vh87
+                key: ci.token
+              language: RU
+              verbosity: SHORT
+              use_emojis: true
+              output_mode: TO_DESCRIPTION
+              wrap_in_section: true
+
+        neuro-review:
+          task: projects/portal/neuro_review
+          title: Neuro Review
+          kill-timeout: 10m
+          manual: false
+          runtime:
+            tasklet:
+              account_name: /root/generic/yandex-game-store
+          input:
+            pr_info:
+              id: ${to_string(not_null(context.launch_pull_request_info.pull_request.id, ''))}
+            lm_config:
+              api_url: https://zeliboba.yandex-team.ru/balance/deepseek_r1/v1/chat/completions
+            lm_api_secret:
+              id: sec-01d1bfjppv0hgb0ztwvyc1vh87
+              key: zeliboba_token
+            arc_api_secret:
+              id: ${context.secret_uid}
+              key: arc_api_token
+            st_api_secret:
+              id: sec-01ewmbgnxxxmh6e5tyvn8wre29
+              key: ST_TOKEN
+            prompt_config:
+              include_ticket_descriptions: true
+              mode: short
+            comment_config:
+              reuse_comment: true
+              separate_comments: false
+
+    release-crowdtest-autotests-flow:
+      title: 'Run Release Autotests [crowdtest]'
+      jobs:
+        autotest_games_crowdtest_stage:
+          extends: "release-jobs-crowd#/jobs/autotest_games_crowdtest_stage"
+          input:
+            config:
+              <<: *run-autotest-config
+
+        sleep_task_playhop_crowd:
+          title: Wait to start Playhop/AWG tests
+          task: common/misc/sleep
+          input:
+            config:
+              sleep_time: 3m
+
+        autotest_playhop_crowdtest_stage:
+          extends: "release-jobs-crowd#/jobs/autotest_playhop_crowdtest_stage"
+          needs:
+            - sleep_task_playhop_crowd
+          needs-type: all-success
+          input:
+            config:
+              <<: *run-autotest-config
+
+        autotest_awg_crowdtest_stage:
+          extends: "release-jobs-crowd#/jobs/autotest_awg_crowdtest_stage"
+          needs:
+            - sleep_task_playhop_crowd
+          needs-type: all-success
+          input:
+            config:
+              <<: *run-autotest-config
+
+        autotest_wowspiele_crowdtest_stage:
+          extends: "release-jobs-crowd#/jobs/autotest_wowspiele_crowdtest_stage"
+          needs:
+            - autotest_playhop_crowdtest_stage
+          needs-type: all-complete
+          input:
+            config:
+              <<: *run-autotest-config
+
+        autotest_gametok_crowdtest_stage:
+          extends: "release-jobs-crowd#/jobs/autotest_gametok_crowdtest_stage"
+          needs:
+            - autotest_awg_crowdtest_stage
+          needs-type: all-complete
+          input:
+            config:
+              <<: *run-autotest-config
+
+        autotest_juegocasa_crowdtest_stage:
+          extends: "release-jobs-crowd#/jobs/autotest_juegocasa_crowdtest_stage"
+          needs:
+            - autotest_awg_crowdtest_stage
+          needs-type: all-complete
+          input:
+            config:
+              <<: *run-autotest-config
+
+        autotest_yango_crowdtest_stage:
+          extends: "release-jobs-crowd#/jobs/autotest_yango_crowdtest_stage"
+          needs:
+            - autotest_awg_crowdtest_stage
+          needs-type: all-complete
+          input:
+            config:
+              <<: *run-autotest-config
+
+        sleep_task_old_browsers:
+          title: Wait to start old browser tests
+          task: common/misc/sleep
+          input:
+            config:
+              sleep_time: 7m
+
+        start_old_browsers_testing:
+          needs-type: any
+          needs:
+            - sleep_task_old_browsers
+          title: Start old browsers tests
+          task: dummy
+
+        autotest_yabro_smoke_crowdtest_stage:
+          extends: "release-jobs-crowd#/jobs/autotest_yabro_smoke_crowdtest_stage"
+          needs:
+            - start_old_browsers_testing
+          input:
+            config:
+              <<: *run-autotest-config
+
+        autotest_edge_smoke_crowdtest_stage:
+          extends: "release-jobs-crowd#/jobs/autotest_edge_smoke_crowdtest_stage"
+          needs:
+            - start_old_browsers_testing
+          input:
+            config:
+              <<: *run-autotest-config
+
+        autotest_old_chrome_smoke_crowdtest_stage:
+          extends: "release-jobs-crowd#/jobs/autotest_old_chrome_smoke_crowdtest_stage"
+          needs:
+            - start_old_browsers_testing
+          input:
+            config:
+              <<: *run-autotest-config
+
+        check-all-jobs-success:
+          task: common/misc/precondition
+          title: Check all jobs success
+          input:
+            config:
+              conditions:
+                - ${jobs.*.status | [?@ == 'FAIL'] | length(@) == `0`}
+          needs:
+            - autotest_games_crowdtest_stage
+            - autotest_wowspiele_crowdtest_stage
+            - autotest_gametok_crowdtest_stage
+            - autotest_juegocasa_crowdtest_stage
+            - autotest_yango_crowdtest_stage
+            - autotest_yabro_smoke_crowdtest_stage
+            - autotest_edge_smoke_crowdtest_stage
+            - autotest_old_chrome_smoke_crowdtest_stage
+
+    release-crowdtest-international-autotests-flow:
+      title: 'Run Release International Autotests [crowdtest]'
+      jobs:
+        autotest_games_proxy_crowdtest_stage:
+          extends: "release-jobs-crowd-proxy#/jobs/autotest_games_proxy_crowdtest_stage"
+          input:
+            config:
+              <<: *run-autotest-config
+
+        autotest_playhop_proxy_crowdtest_stage:
+          extends: "release-jobs-crowd-proxy#/jobs/autotest_playhop_proxy_crowdtest_stage"
+          input:
+            config:
+              <<: *run-autotest-config
+
+        autotest_awg_proxy_crowdtest_stage:
+          extends: "release-jobs-crowd-proxy#/jobs/autotest_awg_proxy_crowdtest_stage"
+          needs:
+            - autotest_playhop_proxy_crowdtest_stage
+          needs-type: all-complete
+          input:
+            config:
+              <<: *run-autotest-config
+
+        autotest_gametok_proxy_crowdtest_stage:
+          extends: "release-jobs-crowd-proxy#/jobs/autotest_gametok_proxy_crowdtest_stage"
+          input:
+            config:
+              <<: *run-autotest-config
+
+        autotest_wowspiele_proxy_crowdtest_stage:
+          extends: "release-jobs-crowd-proxy#/jobs/autotest_wowspiele_proxy_crowdtest_stage"
+          needs:
+            - autotest_gametok_proxy_crowdtest_stage
+          needs-type: all-complete
+          input:
+            config:
+              <<: *run-autotest-config
+
+        autotest_juegocasa_proxy_crowdtest_stage:
+          extends: "release-jobs-crowd-proxy#/jobs/autotest_juegocasa_proxy_crowdtest_stage"
+          needs:
+            - autotest_gametok_proxy_crowdtest_stage
+          needs-type: all-complete
+          input:
+            config:
+              <<: *run-autotest-config
+
+        autotest_yango_proxy_crowdtest_stage:
+          extends: "release-jobs-crowd-proxy#/jobs/autotest_yango_proxy_crowdtest_stage"
+          needs:
+            - autotest_wowspiele_proxy_crowdtest_stage
+          needs-type: all-complete
+          input:
+            config:
+              <<: *run-autotest-config
+
+        check-all-jobs-success:
+          task: common/misc/precondition
+          title: Check all jobs success
+          input:
+            config:
+              conditions:
+                - ${jobs.*.status | [?@ == 'FAIL'] | length(@) == `0`}
+          needs:
+            - autotest_games_proxy_crowdtest_stage
+            - autotest_awg_proxy_crowdtest_stage
+            - autotest_wowspiele_proxy_crowdtest_stage
+            - autotest_juegocasa_proxy_crowdtest_stage
+            - autotest_yango_proxy_crowdtest_stage
+
+    release-prestable-buy-autotests-flow:
+      title: 'Run Release Full Buy and SEO Redirect Autotests [prestable]'
+      jobs:
+        autotest_games_prestable_stage:
+          extends: "release-prestable-buy-jobs#/jobs/autotest_games_prestable_stage"
+          input:
+            config:
+              <<: *run-autotest-config
+
+        autotest_playhop_prestable_stage:
+          extends: "release-prestable-buy-jobs#/jobs/autotest_playhop_prestable_stage"
+          needs:
+            - autotest_games_prestable_stage
+          needs-type: all-complete
+          input:
+            config:
+              <<: *run-autotest-config
+
+        autotest_allwebgames_prestable_stage:
+          extends: "release-prestable-buy-jobs#/jobs/autotest_allwebgames_prestable_stage"
+          needs:
+            - autotest_playhop_prestable_stage
+          needs-type: all-complete
+          input:
+            config:
+              <<: *run-autotest-config
+
+        autotest_wowspiele_prestable_stage:
+          extends: "release-prestable-buy-jobs#/jobs/autotest_wowspiele_prestable_stage"
+          needs:
+            - autotest_playhop_prestable_stage
+          needs-type: all-complete
+          input:
+            config:
+              <<: *run-autotest-config
+
+        autotest_juegocasa_prestable_stage:
+          extends: "release-prestable-buy-jobs#/jobs/autotest_juegocasa_prestable_stage"
+          needs:
+            - autotest_playhop_prestable_stage
+          needs-type: all-complete
+          input:
+            config:
+              <<: *run-autotest-config
+
+        check-all-jobs-success:
+          task: common/misc/precondition
+          title: Check all jobs success
+          input:
+            config:
+              conditions:
+                - ${jobs.*.status | [?@ == 'FAIL'] | length(@) == `0`}
+          needs:
+            - autotest_juegocasa_prestable_stage
+            - autotest_wowspiele_prestable_stage
+            - autotest_allwebgames_prestable_stage
+
+    release-production-autotests-flow:
+      title: 'Run Release Autotests [production]'
+      jobs:
+        autotest_games_production_stage:
+          extends: "release-jobs-production#/jobs/autotest_games_production_stage"
+          input:
+            config:
+              <<: *run-autotest-config
+
+        autotest_playhop_production_stage:
+          extends: "release-jobs-production#/jobs/autotest_playhop_production_stage"
+          input:
+            config:
+              <<: *run-autotest-config
+
+        check-all-jobs-success:
+          task: common/misc/precondition
+          title: Check all jobs success
+          input:
+            config:
+              conditions:
+                - ${jobs.*.status | [?@ == 'FAIL'] | length(@) == `0`}
+          needs:
+            - autotest_games_production_stage
+            - autotest_playhop_production_stage
+
+    release-backend-autotests-flow:
+      title: 'Run Release Backend Autotests [prestable]'
+      jobs:
+        autotest_games_prestable_stage:
+          extends: "release-jobs-prestable#/jobs/autotest_games_prestable_stage"
+          input:
+            config:
+              <<: *run-autotest-config
+
+        autotest_playhop_prestable_stage:
+          extends: "release-jobs-prestable#/jobs/autotest_playhop_prestable_stage"
+          input:
+            config:
+              <<: *run-autotest-config
+
+        autotest_awg_prestable_stage:
+          extends: "release-jobs-prestable#/jobs/autotest_awg_prestable_stage"
+          input:
+            config:
+              <<: *run-autotest-config
+
+    release-backend-sanity-autotests-flow:
+      title: 'Run Release Backend Sanity Autotests [prestable]'
+      jobs:
+        autotest_games_sanity_prestable_stage:
+          extends: "release-jobs-prestable#/jobs/autotest_games_sanity_prestable_backend"
+          input:
+            config:
+              <<: *run-autotest-config
+
+    release-backend-component-autotests-flow:
+      title: 'Run Release Backend Component Autotests [prestable]'
+      jobs:
+        autotest_games_sanity_prestable_stage:
+          extends: "release-jobs-prestable#/jobs/autotest_games_component_prestable_backend"
+          input:
+            config:
+              environment_variables:
+                - key: COMPONENT_MARKER
+                  value: ${flow-vars.component-marker}
+              <<: *run-autotest-config
+
+    dev-testing-sanity-flow:
+      title: 'Run Sanity Autotests [pull-stand]'
+      jobs:
+        autotest_sanity_stage:
+          title: 'Run [sanity] autotests for stand'
+          task: common/misc/run_command
+          runtime:
+            get-output-on-fail: true
+          input:
+            config:
+              <<: *run-autotest-config
+              cmd_line: |
+                cd games/qa/qa_tests
+                pip3 install -r requirements.txt
+                pytest -m sanity -v --sw-oauth=$ROBOT_SW_OAUTH --games_env=${flow-vars.stage} --custom_url=${flow-vars.custom_url} --games_service=${flow-vars.games_service} --api_token=$AT_API_TOKEN --api_token_testing=$AT_API_TOKEN_TESTING --crowd_pwd=$ROBOT_PASSWORD --alluredir=$RESULT_RESOURCES_PATH/allure-results --reruns=3 -n=$DYN_PARALLEL_SMALL --testcop_oauth=$TESTCOP_OAUTH --testcop_skip=true --dist loadgroup --enable_headless=$ENABLE_HEADLESS
+                exit_code=$?
+                mkdir $RESULT_RESOURCES_PATH/allure-report
+                allure generate $RESULT_RESOURCES_PATH/allure-results -o $RESULT_RESOURCES_PATH/allure-report
+                [ $exit_code -eq 0 ] && echo "Exit code $exit_code" || exit $exit_code
+
+    admin-autotests-flow:
+      title: 'Run Autotests [Admin]'
+      jobs:
+        autotest_stage:
+          title: 'Run Autotests Admin'
+          task: common/misc/run_command
+          runtime:
+            get-output-on-fail: true
+          input:
+            config:
+              <<: *run-autotest-config
+              cmd_line: |
+                cd games/qa/qa_tests
+                pip3 install -r requirements.txt
+                TESTCOP_SKIP_PARAM=${not_null(flow-vars.testcop_skip, false) == `true` && '--testcop_skip=True' || ''}
+                TESTCOP_PUBLISH_PARAM=${not_null(flow-vars.testcop_publish, false) == `true` && '--testcop_publish=True' || ''}
+                CUSTOM_URL_PARAM="--custom_url=${not_null(flow-vars.custom_url, '')}" && [[ "${not_null(flow-vars.custom_url, '')}" == '' ]] && CUSTOM_URL_PARAM=''
+                echo $CUSTOM_URL_PARAM
+                echo $TESTCOP_SKIP_PARAM
+                echo $TESTCOP_PUBLISH_PARAM
+                pytest -v ${flow-vars.exact_tests} $CUSTOM_URL_PARAM --sw-oauth=$ROBOT_SW_OAUTH --games_env=${flow-vars.stage} --crowd_pwd=$ROBOT_PASSWORD --alluredir=$RESULT_RESOURCES_PATH/allure-results --reruns=2 -n=$DYN_PARALLEL_SMALL --admin_token=$ADMIN_TOKEN --api_token=$AT_API_TOKEN --api_token_testing=$AT_API_TOKEN_TESTING --testcop_oauth=$TESTCOP_OAUTH $TESTCOP_SKIP_PARAM $TESTCOP_PUBLISH_PARAM
+                exit_code=$?
+                mkdir $RESULT_RESOURCES_PATH/allure-report
+                allure generate $RESULT_RESOURCES_PATH/allure-results -o $RESULT_RESOURCES_PATH/allure-report
+                if ${not_null(flow-vars.testcop_publish, `false`)}; then
+                  echo "{\"id\":\"testcop-badge\", \"module\":\"TESTCOP\", \"url\":\"https://testcop.si.yandex-team.ru/task/$SANDBOX_TASK_ID\", \"text\": \"Testcop report\", \"status\": \"SUCCESSFUL\"}" > "$RESULT_BADGES_PATH/testcop-badge";
+                fi
+                [ $exit_code -eq 0 ] && echo "Exit code $exit_code" || exit $exit_code
+
+    release-frontend-admin-autotests-flow:
+      title: 'Run Release Admin Autotests [prestable]'
+      jobs:
+        autotest_admin_prestable_stage:
+          title: 'Run autotests [Admin]'
+          task: common/misc/run_command
+          requirements:
+            sandbox:
+              semaphores:
+                acquires:
+                  - name: 'GAMES_AUTO_SMALL_RELEASE_SEMAPHORE'
+          runtime:
+            get-output-on-fail: true
+          input:
+            config:
+              <<: *run-autotest-config
+              cmd_line: |
+                cd games/qa/qa_tests
+                pip3 install -r requirements.txt
+                pytest tests/admin/admin_module_developer_tests.py -v --sw-oauth=$ROBOT_SW_OAUTH --games_env=prestable --crowd_pwd=$ROBOT_PASSWORD --alluredir=$RESULT_RESOURCES_PATH/allure-results --reruns=3 -n=$DYN_PARALLEL --admin_token=$ADMIN_TOKEN --api_token=$AT_API_TOKEN --testcop_oauth=$TESTCOP_OAUTH --testcop_skip=true --testcop_publish=true
+                exit_code=$?
+                mkdir $RESULT_RESOURCES_PATH/allure-report
+                allure generate $RESULT_RESOURCES_PATH/allure-results -o $RESULT_RESOURCES_PATH/allure-report
+                echo "{\"id\":\"testcop-badge\", \"module\":\"TESTCOP\", \"url\":\"https://testcop.si.yandex-team.ru/task/$SANDBOX_TASK_ID\", \"text\": \"Testcop report\", \"status\": \"SUCCESSFUL\"}" > "$RESULT_BADGES_PATH/testcop-badge";
+                [ $exit_code -eq 0 ] && echo "Exit code $exit_code" || exit $exit_code
+
+    custom-params-autotests-flow:
+      title: 'Run Autotests [custom]'
+      jobs:
+        autotest_stage:
+          title: 'Run [custom] autotests'
+          task: common/misc/run_command
+          requirements:
+            sandbox:
+              semaphores:
+                acquires:
+                  - name: ${((flow-vars.exact_tests == '') && 'GAMES_AUTO_FULL_SEMAPHORE') || ('GAMES_AUTO_MEDIUM_SEMAPHORE')}
+          input:
+            config:
+              <<: *run-autotest-config
+              cmd_line: |
+                cd games/qa/qa_tests
+                pip3 install -r requirements.txt
+                CUSTOM_URL_PARAM="--custom_url=${not_null(flow-vars.custom_url, '')}" && [[ "${not_null(flow-vars.custom_url, '')}" == '' ]] && CUSTOM_URL_PARAM=''
+                GAMES_EXP_PARAM="--games_exp=${not_null(flow-vars.games_exps, '')}" && [[ "${not_null(flow-vars.games_exps, '')}" == '' ]] && GAMES_EXP_PARAM=''
+                EXACT_TESTS_PARAM="${not_null(flow-vars.exact_tests, '')}" && [[ "${not_null(flow-vars.exact_tests, '')}" == '' ]] && EXACT_TESTS_PARAM=''
+                MAXFAIL_COUNT_PARAM="${not_null(flow-vars.maxfail_count, '200')}"
+                TESTCOP_PARAM=${not_null(flow-vars.testcop, true) == `true` && '--testcop_skip=True' || ''}
+                TESTCOP_PUBLISH_PARAM=${not_null(flow-vars.testcop_publish, false) == `true` && '--testcop_publish=True' || ''}
+                CUSTOM_DISTRIBUTION=${not_null(flow-vars.custom_distribution, false) == `true` && 'load' || 'loadgroup'}
+                OLD_BROWSER_PARAM="--games_browser=${not_null(flow-vars.old_browsers.browser_choice, '')}" && [[ "${not_null(flow-vars.old_browsers.browser_choice, '')}" == '' ]] && OLD_BROWSER_PARAM=''
+                echo $CUSTOM_URL_PARAM
+                echo $EXACT_TESTS_PARAM
+                echo $MAXFAIL_COUNT_PARAM
+                echo $OLD_BROWSER_PARAM
+                echo $TESTCOP_PUBLISH_PARAM
+                echo $CUSTOM_DISTRIBUTION
+                pytest -v $EXACT_TESTS_PARAM $CUSTOM_URL_PARAM $TESTCOP_PARAM $TESTCOP_PUBLISH_PARAM $OLD_BROWSER_PARAM --games_env=${flow-vars.stage} --games_service=${flow-vars.games_service} $GAMES_EXP_PARAM --api_token=$AT_API_TOKEN --api_token_testing=$AT_API_TOKEN_TESTING --sw-oauth=$ROBOT_SW_OAUTH --crowd_pwd=$ROBOT_PASSWORD --testcop_oauth=$TESTCOP_OAUTH --alluredir=$RESULT_RESOURCES_PATH/allure-results --reruns=1 -n=$DYN_PARALLEL --dist $CUSTOM_DISTRIBUTION --enable_headless=$ENABLE_HEADLESS --maxfail=$MAXFAIL_COUNT_PARAM
+                exit_code=$?
+                mkdir $RESULT_RESOURCES_PATH/allure-report
+                allure generate $RESULT_RESOURCES_PATH/allure-results -o $RESULT_RESOURCES_PATH/allure-report
+                if ${not_null(flow-vars.testcop_publish, `false`)}; then
+                  echo "{\"id\":\"testcop-badge\", \"module\":\"TESTCOP\", \"url\":\"https://testcop.si.yandex-team.ru/task/$SANDBOX_TASK_ID\", \"text\": \"Testcop report\", \"status\": \"SUCCESSFUL\"}" > "$RESULT_BADGES_PATH/testcop-badge";
+                fi
+                [ $exit_code -eq 0 ] && echo "Exit code $exit_code" || exit $exit_code
+
+    exp-games-playhop-flow:
+      title: 'Run Autotests [experiments]'
+      jobs:
+        all_games_stage:
+          extends: "experiments-jobs#/jobs/all_games_stage"
+          input:
+            config:
+              <<: *run-autotest-config
+
+        all_playhop_stage:
+          extends: "experiments-jobs#/jobs/all_playhop_stage"
+          needs:
+            - all_games_stage
+          needs-type: all-complete
+          input:
+            config:
+              <<: *run-autotest-config
+
+        all_awg_stage:
+          extends: "experiments-jobs#/jobs/all_awg_stage"
+          if: ${not_null(flow-vars.run_all_tests, `false`) && not_null(flow-vars.extra_domains.domains, `false`) && contains(flow-vars.extra_domains.domains, 'allwebgames')}
+          needs:
+            - all_playhop_stage
+          needs-type: all-complete
+          input:
+            config:
+              <<: *run-autotest-config
+
+        all_gametok_stage:
+          extends: "experiments-jobs#/jobs/all_gametok_stage"
+          if: ${not_null(flow-vars.run_all_tests, `false`) && not_null(flow-vars.extra_domains.domains, `false`) && contains(flow-vars.extra_domains.domains, 'gametok')}
+          needs:
+            - all_playhop_stage
+          needs-type: all-complete
+          input:
+            config:
+              <<: *run-autotest-config
+
+        all_wowspiele_stage:
+          extends: "experiments-jobs#/jobs/all_wowspiele_stage"
+          if: ${not_null(flow-vars.run_all_tests, `false`) && not_null(flow-vars.extra_domains.domains, `false`) && contains(flow-vars.extra_domains.domains, 'wowspiele')}
+          needs:
+            - all_playhop_stage
+          needs-type: all-complete
+          input:
+            config:
+              <<: *run-autotest-config
+
+        all_juegocasa_stage:
+          extends: "experiments-jobs#/jobs/all_juegocasa_stage"
+          if: ${not_null(flow-vars.run_all_tests, `false`) && not_null(flow-vars.extra_domains.domains, `false`) && contains(flow-vars.extra_domains.domains, 'juegocasa')}
+          needs:
+            - all_playhop_stage
+          needs-type: all-complete
+          input:
+            config:
+              <<: *run-autotest-config
+
+        all_yango_stage:
+          extends: "experiments-jobs#/jobs/all_yango_stage"
+          if: ${not_null(flow-vars.run_all_tests, `false`) && not_null(flow-vars.extra_domains.domains, `false`) && contains(flow-vars.extra_domains.domains, 'yango')}
+          needs:
+            - all_playhop_stage
+          needs-type: all-complete
+          input:
+            config:
+              <<: *run-autotest-config
+
+        proxy_games_stage:
+          extends: "experiments-jobs#/jobs/proxy_games_stage"
+          input:
+            config:
+              <<: *run-autotest-config
+
+        proxy_playhop_stage:
+          extends: "experiments-jobs#/jobs/proxy_playhop_stage"
+          needs:
+            - proxy_games_stage
+          needs-type: all-complete
+          input:
+            config:
+              <<: *run-autotest-config
+
+        proxy_awg_stage:
+          extends: "experiments-jobs#/jobs/proxy_awg_stage"
+          if: ${((flow-vars.proxy.run_proxy_tests == `true`) || (flow-vars.proxy.crowd_webauth_token != '')) && not_null(flow-vars.extra_domains.domains, `false`) && contains(flow-vars.extra_domains.domains, 'allwebgames')}
+          needs:
+            - proxy_playhop_stage
+          needs-type: all-complete
+          input:
+            config:
+              <<: *run-autotest-config
+
+        proxy_gametok_stage:
+          extends: "experiments-jobs#/jobs/proxy_gametok_stage"
+          if: ${((flow-vars.proxy.run_proxy_tests == `true`) || (flow-vars.proxy.crowd_webauth_token != '')) && not_null(flow-vars.extra_domains.domains, `false`) && contains(flow-vars.extra_domains.domains, 'gametok')}
+          needs:
+            - proxy_playhop_stage
+          needs-type: all-complete
+          input:
+            config:
+              <<: *run-autotest-config
+
+        proxy_wowspiele_stage:
+          extends: "experiments-jobs#/jobs/proxy_wowspiele_stage"
+          if: ${((flow-vars.proxy.run_proxy_tests == `true`) || (flow-vars.proxy.crowd_webauth_token != '')) && not_null(flow-vars.extra_domains.domains, `false`) && contains(flow-vars.extra_domains.domains, 'wowspiele')}
+          needs:
+            - proxy_playhop_stage
+          needs-type: all-complete
+          input:
+            config:
+              <<: *run-autotest-config
+
+        proxy_juegocasa_stage:
+          extends: "experiments-jobs#/jobs/proxy_juegocasa_stage"
+          if: ${((flow-vars.proxy.run_proxy_tests == `true`) || (flow-vars.proxy.crowd_webauth_token != '')) && not_null(flow-vars.extra_domains.domains, `false`) && contains(flow-vars.extra_domains.domains, 'juegocasa')}
+          needs:
+            - proxy_playhop_stage
+          needs-type: all-complete
+          input:
+            config:
+              <<: *run-autotest-config
+
+        proxy_yango_stage:
+          extends: "experiments-jobs#/jobs/proxy_yango_stage"
+          if: ${((flow-vars.proxy.run_proxy_tests == `true`) || (flow-vars.proxy.crowd_webauth_token != '')) && not_null(flow-vars.extra_domains.domains, `false`) && contains(flow-vars.extra_domains.domains, 'yango')}
+          needs:
+            - proxy_playhop_stage
+          needs-type: all-complete
+          input:
+            config:
+              <<: *run-autotest-config
+
+        check-all-jobs-success:
+          task: common/misc/precondition
+          title: Check all jobs success
+          input:
+            config:
+              conditions:
+                - ${jobs.*.status | [?@ == 'FAIL'] | length(@) == `0`}
+          needs:
+            - all_awg_stage
+            - all_gametok_stage
+            - all_wowspiele_stage
+            - all_juegocasa_stage
+            - all_yango_stage
+            - proxy_awg_stage
+            - proxy_gametok_stage
+            - proxy_wowspiele_stage
+            - proxy_juegocasa_stage
+            - proxy_yango_stage
+
+    auto-exp-games-playhop-prod-flow:
+      title: 'Run Autotests [experiments][production]'
+      jobs:
+        print-flow-link:
+          title: Get QA Flow Link
+          task: common/misc/run_command
+          input:
+            config:
+              cmd_line: |
+                qa_flow_link="${context.ci_url}"
+                echo "$qa_flow_link" > $RESULT_RESOURCES_PATH/qa_flow_link
+                echo "Flow link: $qa_flow_link"
+                exit_code=$?
+                [ $exit_code -eq 0 ] && echo "Exit code $exit_code" || exit $exit_code
+              result_output:
+                - path: qa_flow_link
+
+        all_games_stage:
+          extends: "experiments-jobs#/jobs/all_games_stage"
+          needs:
+            - print-flow-link
+          needs-type: all-complete
+          if: ${flow-vars.games_services.services[?contains(@, 'yandex')] && not_null(flow-vars.run_all_tests, false) == `true`}
+          input:
+            config:
+              <<: *run-autotest-config
+
+        all_playhop_stage:
+          extends: "experiments-jobs#/jobs/all_playhop_stage"
+          needs:
+            - all_games_stage
+          needs-type: all-complete
+          if: ${flow-vars.games_services.services[?contains(@, 'playhop')] && not_null(flow-vars.run_all_tests, false) == `true`}
+          input:
+            config:
+              <<: *run-autotest-config
+
+        proxy_games_stage:
+          extends: "experiments-jobs#/jobs/proxy_games_stage"
+          needs:
+            - print-flow-link
+          needs-type: all-complete
+          if: ${flow-vars.games_services.services[?contains(@, 'yandex')] && not_null(flow-vars.proxy.run_proxy_tests, false) == `true`}
+          input:
+            config:
+              <<: *run-autotest-config
+
+
+        proxy_playhop_stage:
+          extends: "experiments-jobs#/jobs/proxy_playhop_stage"
+          needs:
+            - proxy_games_stage
+          needs-type: all-complete
+          if: ${flow-vars.games_services.services[?contains(@, 'playhop')] && not_null(flow-vars.proxy.run_proxy_tests, false) == `true`}
+          input:
+            config:
+              <<: *run-autotest-config
+
+        check-all-jobs-success:
+          task: common/misc/precondition
+          title: Check all jobs success
+          input:
+            config:
+              conditions:
+                - ${jobs.*.status | [?@ == 'FAIL'] | length(@) == `0`}
+          needs:
+            - all_playhop_stage
+            - proxy_playhop_stage
+
+
+    ml-exp-games-flow:
+      title: 'Run Autotests [ML-experiments] [production]'
+      jobs:
+        autotest_games_ml_experiments_stage:
+          extends: "ml-experiments-jobs#/jobs/autotest_games_ml_experiments_stage"
+          input:
+            config:
+              <<: *run-autotest-config
+
+        autotest_playhop_ml_experiments_stage:
+          extends: "ml-experiments-jobs#/jobs/autotest_playhop_ml_experiments_stage"
+          needs:
+            - autotest_games_ml_experiments_stage
+          needs-type: all-complete
+          input:
+            config:
+              <<: *run-autotest-config
+
+        proxy_games_ml_experiments_stage:
+          extends: "ml-experiments-jobs#/jobs/proxy_games_ml_experiments_stage"
+          input:
+            config:
+              <<: *run-autotest-config
+
+        proxy_playhop_ml_experiments_stage:
+          extends: "ml-experiments-jobs#/jobs/proxy_playhop_ml_experiments_stage"
+          needs:
+            - proxy_games_ml_experiments_stage
+          needs-type: all-complete
+          input:
+            config:
+              <<: *run-autotest-config
+
+        check-all-jobs-success:
+          task: common/misc/precondition
+          title: Check all jobs success
+          input:
+            config:
+              conditions:
+                - ${jobs.*.status | [?@ == 'FAIL'] | length(@) == `0`}
+          needs:
+            - autotest_playhop_ml_experiments_stage
+            - proxy_playhop_ml_experiments_stage
+
+    international-proxy-autotests-flow:
+      title: 'Run Autotests [international proxy]'
+      jobs:
+        autotest_stage:
+          title: 'Run Autotests [international proxy]'
+          task: common/misc/run_command
+          requirements:
+            sandbox:
+              semaphores:
+                acquires:
+                  - name: 'GAMES_AUTO_MEDIUM_SEMAPHORE'
+          input:
+            config:
+              <<: *run-autotest-config
+              cmd_line: |
+                cd games/qa/qa_tests
+                pip3 install -r requirements.txt
+                CUSTOM_URL_PARAM="--custom_url=${not_null(flow-vars.custom_url, '')}" && [[ "${not_null(flow-vars.custom_url, '')}" == '' ]] && CUSTOM_URL_PARAM=''
+                GAMES_EXP_PARAM="--games_exp=${not_null(flow-vars.games_exps, '')}" && [[ "${not_null(flow-vars.games_exps, '')}" == '' ]] && GAMES_EXP_PARAM=''
+                CROWD_WEBAUTH_PARAM="--crowd_webauth_token=${not_null(flow-vars.crowd_webauth_token, '')}" && [[ "${not_null(flow-vars.crowd_webauth_token, '')}" == '' ]] && CROWD_WEBAUTH_PARAM=''
+                EXACT_TESTS_PARAM="${not_null(flow-vars.exact_tests, '')}" && [[ "${not_null(flow-vars.exact_tests, '')}" == '' ]] && EXACT_TESTS_PARAM=''
+                MAXFAIL_COUNT_PARAM="${not_null(flow-vars.maxfail_count, '200')}"
+                TESTCOP_SKIP_PARAM=${not_null(flow-vars.testcop_skip, false) == `true` && '--testcop_skip=True' || ''}
+                TESTCOP_PUBLISH_PARAM=${not_null(flow-vars.testcop_publish, false) == `true` && '--testcop_publish=True' || ''}
+                echo $CUSTOM_URL_PARAM
+                echo $GAMES_EXP_PARAM
+                echo $EXACT_TESTS_PARAM
+                echo $MAXFAIL_COUNT_PARAM
+                echo $TESTCOP_SKIP_PARAM
+                echo $TESTCOP_PUBLISH_PARAM
+                pytest -v $EXACT_TESTS_PARAM $CUSTOM_URL_PARAM $TESTCOP_SKIP_PARAM $TESTCOP_PUBLISH_PARAM --games_env=${flow-vars.stage} --games_service=${flow-vars.games_service} $GAMES_EXP_PARAM --sw-oauth=$ROBOT_SW_OAUTH --crowd_pwd=$ROBOT_PASSWORD --testcop_oauth=$TESTCOP_OAUTH --alluredir=$RESULT_RESOURCES_PATH/allure-results --reruns=2 -n=$DYN_PARALLEL_SMALL --dist loadgroup --animals_proxy_port=${flow-vars.proxy_port} --tvm_secret=$TVM_SECRET $CROWD_WEBAUTH_PARAM --enable_headless=$ENABLE_HEADLESS --maxfail=$MAXFAIL_COUNT_PARAM
+                exit_code=$?
+                mkdir $RESULT_RESOURCES_PATH/allure-report
+                allure generate $RESULT_RESOURCES_PATH/allure-results -o $RESULT_RESOURCES_PATH/allure-report
+                if ${not_null(flow-vars.testcop_publish, `false`)}; then
+                  echo "{\"id\":\"testcop-badge\", \"module\":\"TESTCOP\", \"url\":\"https://testcop.si.yandex-team.ru/task/$SANDBOX_TASK_ID\", \"text\": \"Testcop report\", \"status\": \"SUCCESSFUL\"}" > "$RESULT_BADGES_PATH/testcop-badge";
+                fi
+                [ $exit_code -eq 0 ] && echo "Exit code $exit_code" || exit $exit_code
+
+
+    dev-crowd-pull-flow:
+      title: 'Run E2E tests on crowd and testing pull stands'
+      jobs:
+        print-flow-link:
+          title: Get QA Flow Link
+          task: common/misc/run_command
+          input:
+            config:
+               cmd_line:  |
+                qa_flow_link="${context.ci_url}"
+                echo "$qa_flow_link" > $RESULT_RESOURCES_PATH/qa_flow_link
+                echo "Flow link: $qa_flow_link"
+                exit_code=$?
+                [ $exit_code -eq 0 ] && echo "Exit code $exit_code" || exit $exit_code
+               result_output:
+                 - path: qa_flow_link
+
+        autotest_games_testing_pull_stage:
+          extends: "dev-jobs-crowd-pull#/jobs/autotest_games_full_buy_testing_pull"
+          requirements:
+            sandbox:
+              semaphores:
+                acquires:
+                  - name: 'GAMES_AUTO_MEDIUM_SEMAPHORE'
+          needs:
+            - print-flow-link
+          needs-type: all-complete
+          input:
+            config:
+              environment_variables:
+                - key: CUSTOM_URL
+                  value: ${flow-vars.testing-custom-url}
+              <<: *run-autotest-config
+
+        autotest_playhop_testing_pull_stage:
+          extends: "dev-jobs-crowd-pull#/jobs/autotest_playhop_full_buy_testing_pull"
+          requirements:
+            sandbox:
+              semaphores:
+                acquires:
+                  - name: 'GAMES_AUTO_MEDIUM_SEMAPHORE'
+          needs:
+            - print-flow-link
+          needs-type: all-complete
+          input:
+            config:
+              environment_variables:
+                - key: CUSTOM_URL
+                  value: ${flow-vars.testing-custom-url}
+              <<: *run-autotest-config
+
+        autotest_games_crowd_pull_stage:
+          extends: "dev-jobs-crowd-pull#/jobs/autotest_games_crowd_pull"
+          requirements:
+            sandbox:
+              semaphores:
+                acquires:
+                  - name: 'GAMES_AUTO_FULL_SEMAPHORE'
+          needs:
+            - autotest_games_testing_pull_stage
+          needs-type: all-complete
+          input:
+            config:
+              environment_variables:
+                - key: CUSTOM_URL
+                  value: ${flow-vars.crowd-custom-url}
+              <<: *run-autotest-config
+
+        autotest_playhop_crowd_pull_stage:
+          extends: "dev-jobs-crowd-pull#/jobs/autotest_playhop_crowd_pull"
+          requirements:
+            sandbox:
+              semaphores:
+                acquires:
+                  - name: 'GAMES_AUTO_FULL_SEMAPHORE'
+          needs:
+            - autotest_playhop_testing_pull_stage
+          needs-type: all-complete
+          input:
+            config:
+              environment_variables:
+                - key: CUSTOM_URL
+                  value: ${flow-vars.crowd-custom-url}
+              <<: *run-autotest-config
+
+        check-all-jobs-success:
+          task: common/misc/precondition
+          title: Check all jobs success
+          input:
+            config:
+              conditions:
+                - ${jobs.*.status | [?@ == 'FAIL'] | length(@) == `0`}
+          needs:
+            - autotest_games_crowd_pull_stage
+            - autotest_playhop_crowd_pull_stage
+
+    weekly-production-autotests-flow:
+      title: 'Run Weekly Autotests [production]'
+      jobs:
+        autotest_games_proxy_weekly_stage:
+          extends: "weekly-jobs-production#/jobs/autotest_games_proxy_weekly_stage"
+          input:
+            config:
+              <<: *run-autotest-config
+
+        autotest_playhop_proxy_weekly_stage:
+          extends: "weekly-jobs-production#/jobs/autotest_playhop_proxy_weekly_stage"
+          needs:
+            - autotest_games_proxy_weekly_stage
+          needs-type: all-complete
+          input:
+            config:
+              <<: *run-autotest-config
+
+        autotest_awg_proxy_weekly_stage:
+          extends: "weekly-jobs-production#/jobs/autotest_awg_proxy_weekly_stage"
+          needs:
+            - autotest_wowspiele_weekly_stage
+          needs-type: all-complete
+          input:
+            config:
+              <<: *run-autotest-config
+
+        autotest_gametok_proxy_weekly_stage:
+          extends: "weekly-jobs-production#/jobs/autotest_gametok_proxy_weekly_stage"
+          input:
+            config:
+              <<: *run-autotest-config
+
+        autotest_wowspiele_proxy_weekly_stage:
+          extends: "weekly-jobs-production#/jobs/autotest_wowspiele_proxy_weekly_stage"
+          needs:
+            - autotest_awg_proxy_weekly_stage
+          needs-type: all-complete
+          input:
+            config:
+              <<: *run-autotest-config
+
+        autotest_juegocasa_proxy_weekly_stage:
+          extends: "weekly-jobs-production#/jobs/autotest_juegocasa_proxy_weekly_stage"
+          needs:
+            - autotest_awg_weekly_stage
+          needs-type: all-complete
+          input:
+            config:
+              <<: *run-autotest-config
+
+        autotest_awg_weekly_stage:
+          extends: "weekly-jobs-production#/jobs/autotest_awg_weekly_stage"
+          needs:
+            - autotest_gametok_proxy_weekly_stage
+          needs-type: all-complete
+          input:
+            config:
+              <<: *run-autotest-config
+
+        autotest_gametok_weekly_stage:
+          extends: "weekly-jobs-production#/jobs/autotest_gametok_weekly_stage"
+          input:
+            config:
+              <<: *run-autotest-config
+
+        autotest_wowspiele_weekly_stage:
+          extends: "weekly-jobs-production#/jobs/autotest_wowspiele_weekly_stage"
+          needs:
+            - autotest_gametok_weekly_stage
+          needs-type: all-complete
+          input:
+            config:
+              <<: *run-autotest-config
+
+        autotest_juegocasa_weekly_stage:
+          extends: "weekly-jobs-production#/jobs/autotest_juegocasa_weekly_stage"
+          needs:
+            - autotest_juegocasa_proxy_weekly_stage
+          needs-type: all-complete
+          input:
+            config:
+              <<: *run-autotest-config
+
+    proxy-sanity-adv-flow:
+      title: 'Run Proxy Adv Autotests [proxy_adv_sanity]'
+      jobs:
+        proxy_adv_sanity_games:
+          extends: "proxy-sanity-jobs#/jobs/proxy_adv_sanity_games"
+          input:
+            config:
+              <<: *run-autotest-config
+
+        proxy_adv_sanity_playhop:
+          extends: "proxy-sanity-jobs#/jobs/proxy_adv_sanity_playhop"
+          input:
+            config:
+              <<: *run-autotest-config
+
+        run_domains_dummy_all_stage:
+          title: 'Запуск дополнительных доменов'
+          task: dummy
+          if: ${not_null(flow-vars.extra_domains.domains, `false`)}
+          needs:
+            - proxy_adv_sanity_games
+            - proxy_adv_sanity_playhop
+          needs-type: all-complete
+
+        proxy_adv_sanity_allwebgames:
+          extends: "proxy-sanity-jobs#/jobs/proxy_adv_sanity_allwebgames"
+          needs:
+            - run_domains_dummy_all_stage
+          needs-type: all-complete
+          input:
+            config:
+              <<: *run-autotest-config
+
+        proxy_adv_sanity_gametok:
+          extends: "proxy-sanity-jobs#/jobs/proxy_adv_sanity_gametok"
+          needs:
+            - run_domains_dummy_all_stage
+          needs-type: all-complete
+          input:
+            config:
+              <<: *run-autotest-config
+
+        proxy_adv_sanity_wowspiele:
+          extends: "proxy-sanity-jobs#/jobs/proxy_adv_sanity_wowspiele"
+          needs:
+            - run_domains_dummy_all_stage
+          needs-type: all-complete
+          input:
+            config:
+              <<: *run-autotest-config
+
+        proxy_adv_sanity_juegocasa:
+          extends: "proxy-sanity-jobs#/jobs/proxy_adv_sanity_juegocasa"
+          needs:
+            - run_domains_dummy_all_stage
+          needs-type: all-complete
+          input:
+            config:
+              <<: *run-autotest-config
+
+        proxy_adv_sanity_yango:
+          extends: "proxy-sanity-jobs#/jobs/proxy_adv_sanity_yango"
+          needs:
+            - run_domains_dummy_all_stage
+          needs-type: all-complete
+          input:
+            config:
+              <<: *run-autotest-config
+
+        check-all-jobs-success:
+          task: common/misc/precondition
+          title: Check all jobs success
+          input:
+            config:
+              conditions:
+                - ${jobs.*.status | [?@ == 'FAIL'] | length(@) == `0`}
+          needs:
+            - proxy_adv_sanity_allwebgames
+            - proxy_adv_sanity_gametok
+            - proxy_adv_sanity_wowspiele
+            - proxy_adv_sanity_juegocasa
+            - proxy_adv_sanity_yango
