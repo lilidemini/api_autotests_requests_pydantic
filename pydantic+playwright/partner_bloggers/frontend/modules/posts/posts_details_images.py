@@ -15,7 +15,7 @@ class PostsDetailsImages(BaseElement):
     def __init__(self, selector, parent):
         super().__init__(selector, parent)
         self.elements = PostsDetailsImagesElements(self)
-        self.test_data = PostsTestData().test_data
+        self.test_data = PostsTestData(self.parent.platform).test_data
 
     @allure.step("Проверка элементов изображений поста")
     def check_elements(self, post_status: PostStatus) -> Self:

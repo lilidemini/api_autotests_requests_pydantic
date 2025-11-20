@@ -10,11 +10,11 @@ from partner_bloggers.frontend.test_data.posts.status_block import StatusBlockTe
 
 
 class PostStatusBlock(BaseElement):
-    def __init__(self, selector, parent, post_status: PostStatus):
+    def __init__(self, selector, parent):
         super().__init__(selector, parent)
-        self.test_data = StatusBlockTestData(post_status).test_data
+        self.post_status = self.parent.post_status
+        self.test_data = StatusBlockTestData(self.post_status).test_data
         self.elements = PostsStatusBlockElements(self)
-        self.post_status = post_status
 
     @allure.step("Проверка блока статуса поста")
     def check_elements(self):

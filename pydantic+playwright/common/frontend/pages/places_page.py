@@ -2,6 +2,7 @@ from typing import Self
 
 import allure
 
+from common.common.base_enums import Platform
 from common.frontend.elements.base_element import expect
 from common.frontend.locators.places import PlaceElements
 from common.frontend.pages.root_page import RootPage
@@ -13,12 +14,21 @@ from distribution_interface.frontend.test_data.common_test_data import CommonTes
 
 
 class PlacesPage(RootPage):
-    def __init__(self, page: Page, place, lang: str | None = None) -> None:
+    def __init__(
+        self,
+        page: Page,
+        place,
+        lang: str | None = None,
+        platform: Platform | None = None,
+    ) -> None:
         self.endpoint = "/v2/places/"
         self.page = page
         self.lang = lang or "ru"
+        self.platform = platform or Platform.DESKTOP
         self.elements = PlaceElements(self)
-        self.test_data = PlacesTestData(lang=self.lang).places_data
+        self.test_data = PlacesTestData(
+            lang=self.lang, platform=self.platform
+        ).places_data
         self.common_test_data = CommonTestData(lang=self.lang).common_test_data
         self.place = place
         self.last_created_place_name = Faker().company()
@@ -26,7 +36,7 @@ class PlacesPage(RootPage):
 
     @allure.step("Открытие формы добавления новой площадки")
     def open_add_place_modal(self):
-        self.elements.place_add_button.click()
+        self.elements.place_add_button.first_element().click()
         expect(self.elements.add_place_module.elements.confirm_button).to_be_visible()
 
     @allure.step("Добавление новой площадки")
@@ -107,10 +117,10 @@ class PlacesPage(RootPage):
             text=self.test_data.no_places_subtitle
         )
         expect(subtitle).not_to_be_visible()
-        button = self.elements.button_by_text.format_selector(
-            text=self.test_data.button_add_place
+        expect(self.elements.place_add_button).to_have_text(
+            self.test_data.button_add_place
         )
-        expect(button).to_have_count(2)
+        expect(self.elements.place_add_button).to_have_count(2)
 
     @allure.step("Проверка отмены удаления площадки")
     def check_remove_cancel(self, place_name: str):

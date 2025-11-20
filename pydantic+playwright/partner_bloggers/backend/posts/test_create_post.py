@@ -7,10 +7,7 @@ from partner_bloggers.backend.posts.constants import (
     ScenarioType,
 )
 from partner_bloggers.backend.posts.helpers import Posts
-from partner_bloggers.backend.posts.test_data import (
-    PostCreationValidation,
-    Scenarios,
-)
+from partner_bloggers.backend.posts.test_data import PostCreationValidation
 
 
 @pytest.mark.parametrize(
@@ -22,20 +19,16 @@ from partner_bloggers.backend.posts.test_data import (
         TypePlace.VK_GROUP,
     ],
 )
-@pytest.mark.parametrize(("scenario_type", "link_type"), Scenarios.get_scenarios())
+@pytest.mark.parametrize("scenario_type", ScenarioType.get_scenario_types())
 @allure.id(817896)
 @allure.title(
     "Создание поста по сценарию {scenario_type.name} с площадкой {type_place}"
 )
-def test_post_creation(
-    get_pb_user_with_approved_place, type_place, scenario_type, link_type
-):
+def test_post_creation(get_pb_user_with_approved_place, type_place, scenario_type):
     api_client, login, place_id = get_pb_user_with_approved_place
     posts = Posts(api_client=api_client, fake_login=login, scenario_type=scenario_type)
     place_info = posts.get_pb_approved_place_by_place_id(place_id=place_id)
-    links_info = posts.get_links_by_scenario_type(
-        page_id=place_info.page_id, link_type=link_type
-    )
+    links_info = posts.get_links_by_scenario_type(page_id=place_info.page_id)
     post_id = (
         posts.create_new_post(place_info=place_info, links_info=links_info)
         .place_info[0]
@@ -56,19 +49,19 @@ def test_post_creation(
         TypePlace.VK_GROUP,
     ],
 )
-@pytest.mark.parametrize(("scenario_type", "link_type"), Scenarios.get_scenarios())
+@pytest.mark.parametrize("scenario_type", ScenarioType.get_scenario_types())
 @allure.id(817897)
 @allure.title(
     "Cоздание поста с несколькими ссылками по сценарию {scenario_type.name} с площадкой {type_place}"
 )
 def test_post_creation_with_multiple_links(
-    get_pb_user_with_approved_place, type_place, scenario_type, link_type
+    get_pb_user_with_approved_place, type_place, scenario_type
 ):
     api_client, login, place_id = get_pb_user_with_approved_place
     posts = Posts(api_client=api_client, fake_login=login, scenario_type=scenario_type)
     place_info = posts.get_pb_approved_place_by_place_id(place_id=place_id)
     links_info = posts.get_links_by_scenario_type(
-        page_id=place_info.page_id, link_type=link_type, links_count=4
+        page_id=place_info.page_id, links_count=4
     )
     post_id = (
         posts.create_new_post(place_info=place_info, links_info=links_info)

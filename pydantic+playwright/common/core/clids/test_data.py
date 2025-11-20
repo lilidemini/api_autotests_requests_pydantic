@@ -190,6 +190,11 @@ class ExpectedAutogenData(Enum):
             soft_id=1493, clid_type_id=100062, is_payable=2, pay_type=(98,)
         ),
     )
+    RSYA = (
+        AutogenInfoModel(
+            soft_id=1495, clid_type_id=100064, is_payable=2, pay_type=(129,)
+        ),
+    )
 
     @classmethod
     def get_all_expected_autogen_data(cls):

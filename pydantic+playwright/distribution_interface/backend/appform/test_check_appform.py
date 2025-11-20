@@ -439,7 +439,9 @@ def test_real_self_employed(
     app_form.fill_personal(
         first_name=test_user.FIRST_NAME,
         last_name=test_user.LAST_NAME,
+        patronym=test_user.PATRONYM,
         pass_number=test_user.PASSPORT,
+        birth_date=test_user.BIRTH_DATE,
     )
     get_result = app_form.get_self_employed()
     assert get_result.fns_status == BOUND_STATUS, "Неверный статус доступа к ЛК"
@@ -463,7 +465,9 @@ def test_real_self_employed_wo_vertical(
     app_form.fill_personal(
         first_name=test_user.FIRST_NAME,
         last_name=test_user.LAST_NAME,
+        patronym=test_user.PATRONYM,
         pass_number=test_user.PASSPORT,
+        birth_date=test_user.BIRTH_DATE,
     )
     get_result = app_form.get_self_employed()
     assert get_result.fns_status == UNBOUND_STATUS, "Неверный статус доступа к ЛК"

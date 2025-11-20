@@ -3,6 +3,9 @@ from http import HTTPStatus
 import allure
 import pytest
 
+from common.appform.helpers import AppFormBackend
+from common.appform.test_data.form_types_data import FormTypesData
+from common.appform.test_data.states import AppFormState
 from common.common.base_enums import (
     FormType,
     StatusMessages,
@@ -11,11 +14,6 @@ from common.common.roles import Role
 from common.common.utills import generate_random_string
 from common.services.test_data import Service
 
-from distribution_interface.backend.appform.helpers import AppFormBackend
-from distribution_interface.backend.appform.test_data import (
-    AppFormState,
-    FormTypesData,
-)
 from distribution_interface.backend.external.constants import ErrorMessages
 from distribution_interface.backend.external.signup_external.helpers import SignupExternal
 from distribution_interface.backend.external.signup_external.models import (

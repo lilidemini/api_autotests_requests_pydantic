@@ -22,7 +22,7 @@ from common.registration.utils import generate_places
 
 
 class RegistrationEndpoints(Enum):
-    START_PARTNER = "/v2/create/partner/{referrer}/"
+    START_PARTNER = "/v2/create/partner/{referrer}"
     BACKEND_START_PARTNER = "/notifications/autotests/test_cooperation/{referrer}/"
     SIMPLE_REGISTER = "/v2/registration/block/"
 

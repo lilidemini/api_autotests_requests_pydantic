@@ -140,6 +140,7 @@ class ServiceSelfBranch(Enum):
     YA_BROWSER_CASHBACK = "yabrowsercashback"
     REALTY = "realty"
     CPA = "cpa"
+    RSYA = "rsya"
 
     @classmethod
     def get_actual_services(cls) -> list[ServiceSelfBranch]:

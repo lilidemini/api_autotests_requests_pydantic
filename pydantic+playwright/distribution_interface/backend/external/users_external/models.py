@@ -1,18 +1,4 @@
-from common.common.base_enums import FormType
-from common.common.pg_actions import get_user_id
-from common.common.utills import generate_random_string
-from common.registration.models import TypePlace
-from common.registration.utils import generate_places
-from common.services.test_data import Service
-from faker.generator import random
-from pydantic import (
-    Field,
-    StrictInt,
-    StrictStr,
-)
-from pydantic.main import BaseModel
-
-from distribution_interface.backend.appform.test_data import (
+from common.appform.test_data.test_data import (
     ACCOUNT_NUMBER,
     ADDRESS,
     COMPANY_NAME,
@@ -26,6 +12,19 @@ from distribution_interface.backend.appform.test_data import (
     POSTCODE,
     RESIDENT_COUNTRY,
 )
+from common.common.base_enums import FormType
+from common.common.pg_actions import get_user_id
+from common.common.utills import generate_random_string
+from common.registration.models import TypePlace
+from common.registration.utils import generate_places
+from common.services.test_data import Service
+from faker.generator import random
+from pydantic import (
+    Field,
+    StrictInt,
+    StrictStr,
+)
+from pydantic.main import BaseModel
 
 
 class Exists(BaseModel):

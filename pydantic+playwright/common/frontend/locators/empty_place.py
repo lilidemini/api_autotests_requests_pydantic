@@ -25,20 +25,17 @@ class EmptyPlaceElements:
             selector='[data-testid="places__place-name-edit-button"]', parent=parent
         )
         self.edit_input = BaseElement(
-            selector='[data-testid="places__place-name-edit-input"]', parent=parent
+            selector='[data-testid="places__place-name-edit-input"]',
+            parent=parent.parent,
         )
         self.edit_confirm_button = BaseElement(
             selector='[data-testid="places__place-name-edit-confirm-button"]',
-            parent=parent,
+            parent=parent.parent,
         )
         self.edit_cancel_button = BaseElement(
             selector='[data-testid="places__place-name-edit-cancel-button"]',
-            parent=parent,
+            parent=parent.parent,
         )
         self.delete_button = BaseElement(
             selector='[data-testid="places__place-delete-button"]', parent=parent
-        )
-        self.hide_button = BaseElement(
-            selector='[data-testid="places__place-hide-button"]:first-of-type',
-            parent=parent,
         )

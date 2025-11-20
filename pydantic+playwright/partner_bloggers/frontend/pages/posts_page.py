@@ -2,14 +2,15 @@ from typing import Self
 
 import allure
 
+from common.common.base_enums import Platform
 from common.frontend.elements.base_element import expect
 from common.frontend.pages.root_page import RootPage
 from partner_bloggers.backend.posts.constants import (
-    LinkType,
     PostStatus,
     ScenarioType,
 )
 from partner_bloggers.frontend.locators.posts.posts import PostsElements
+from partner_bloggers.frontend.test_data.posts.post_card import POST_ID
 from partner_bloggers.frontend.test_data.posts.posts_test_data import PostsTestData
 from playwright.sync_api import Page
 
@@ -20,7 +21,7 @@ class PostsPage(RootPage):
         page: Page,
         scenario_type: ScenarioType | None = None,
         post_status: PostStatus | None = None,
-        link_type: LinkType | None = None,
+        platform: Platform | None = None,
     ) -> None:
         self.post_status = post_status or PostStatus.CREATED
         self.filter = (
@@ -32,11 +33,11 @@ class PostsPage(RootPage):
         self.page = page
         self.lang = "ru"
         self.scenario_type = scenario_type or ScenarioType.ST_GOOD
-        self.link_type = link_type or LinkType.LT_DEFAULT
+        self.platform = platform
         self.elements = PostsElements(
-            self, self.post_status, self.scenario_type, self.link_type
+            self, self.post_status, self.scenario_type, self.platform
         )
-        self.test_data = PostsTestData().test_data
+        self.test_data = PostsTestData(self.platform).test_data
         super().__init__(
             page=self.page,
             endpoint=self.endpoint,
@@ -48,17 +49,29 @@ class PostsPage(RootPage):
         expect(self.elements.title.first_element()).to_have_text(
             self.test_data["title"]
         )
-        expect(self.elements.place_on_title).to_have_text(self.test_data["all_places"])
+        expect(self.elements.place_on_title).to_have_attribute(
+            "title", self.test_data["all_places"]
+        )
+        return self
+
+    @allure.step("Проверка инпута поиска и фильтров на странице истории постов")
+    def check_search_and_filters(self) -> Self:
+        expect(self.elements.search_input.first_element()).to_have_attribute(
+            name="placeholder", value=self.test_data["input_placeholder"]
+        )
+        expect(self.elements.selected_filter).to_have_text(
+            self.test_data["filters"][self.filter]
+        )
+        if self.platform == Platform.DESKTOP:
+            expect(self.elements.filters).to_have_text(
+                list(self.test_data["filters"].values())
+            )
         return self
 
     @allure.step("Проверка элементов на странице истории постов")
     def check_posts_history_elements(self):
         self.check_title()
-        expect(self.elements.search_input.first_element()).to_have_attribute(
-            name="placeholder", value=self.test_data["input_placeholder"]
-        )
-        self.elements.filter.check_tabs(list(self.test_data["filters"].values()))
-        self.elements.filter.check_selected_tab(self.test_data["filters"][self.filter])
+        self.check_search_and_filters()
         self.elements.post_card.first_element().check_elements()
 
     @allure.step("Проверка элементов на детальной странице поста")
@@ -76,15 +89,17 @@ class PostsPage(RootPage):
 
     @allure.step("Удаление поста")
     def check_post_deleting(self):
-        deleting_post_title = (
-            self.elements.post_card.first_element().elements.post_title.text_content()
+        deleting_post_id = (
+            self.elements.post_card.first_element()
+            .elements.post_definition_by_text.format_selector(text=POST_ID)
+            .text_content()
         )
         self.elements.post_card.first_element().open_post_details()
         self.elements.post_details.delete_post()
         self.check_title()
         expect(
             self.elements.post_card.first_element().elements.post_title
-        ).not_to_have_text(deleting_post_title)
+        ).not_to_have_text(deleting_post_id)
 
     @allure.step("Дублирование поста")
     def check_post_duplication(self):
@@ -107,7 +122,7 @@ class PostsPage(RootPage):
             self.elements.categories_tooltip.close_categories_tooltip()
         self.elements.add_items.check_elements()
         self.elements.add_items.select_category()
-        if self.link_type == LinkType.LT_PARTNER_LINK:
+        if self.scenario_type == ScenarioType.ST_HOMEPAGE:
             self.elements.add_items.fill_link()
         else:
             self.elements.add_items.select_item_from_search_result()
@@ -117,11 +132,7 @@ class PostsPage(RootPage):
     @allure.step("Проверка заглушки об отсутствии постов")
     def check_no_posts_form(self):
         self.check_title()
-        expect(self.elements.search_input).to_have_attribute(
-            name="placeholder", value=self.test_data["input_placeholder"]
-        )
-        self.elements.filter.check_tabs(list(self.test_data["filters"].values()))
-        self.elements.filter.check_selected_tab(self.test_data["filters"][self.filter])
+        self.check_search_and_filters()
         expect(self.elements.title.last_element()).to_have_text(
             self.test_data["no_posts_title"]
         )

@@ -17,10 +17,8 @@ from common.registration.models import TypePlace
 from config import conf
 from partner_bloggers.backend.posts.constants import (
     CATEGORY,
-    LinkType,
     PostErrors,
     PostStatus,
-    ScenarioPath,
     ScenarioType,
 )
 from partner_bloggers.backend.posts.models import (
@@ -60,7 +58,7 @@ class PostsEndpoints(Enum):
     CREATE_POST = "/cpa/cpa_posts/generate_posts/"
     PLACES_WITH_PAGE_ID = "/cpa/cpa_posts/get_place_and_page/"
     GET_CATEGORIES = "/v2/cpa/gen/cpa-categories/?login={login}&scenario={scenario}"
-    SCENARIO_DATA = "/v2/cpa/gen/{path}/"
+    SCENARIO_DATA = "/v2/cpa/gen/auction/"
     CHECK_EXISTENCE = "/v2/cpa/gen/check-objects/"
     SET_POST_URL = "/cpa/cpa_posts/{post_id}/set_post_url/"
     RESEND_TO_MODERATION = "/cpa/cpa_posts/{post_id}/resend_post_to_moderation/"
@@ -74,20 +72,13 @@ class PostsFrontend:
         api_client: ApiClient,
         fake_login: str,
         scenario_type: ScenarioType,
-        link_type: LinkType | None = None,
         lang: str | None = None,
     ) -> None:
         self.api = copy(api_client)
         self.api.base_url = conf.base_url
         self.fake_login = fake_login
         self.scenario_type = scenario_type
-        self.link_type = link_type or LinkType.LT_DEFAULT
         self.lang = lang or "ru"
-        self.additional_params = (
-            dict(link_type=self.link_type)
-            if self.scenario_type == ScenarioType.ST_SHOP
-            else None
-        )
 
     @property
     def get_headers(self) -> dict[str, str]:
@@ -100,7 +91,6 @@ class PostsFrontend:
                 path=PostsEndpoints.GET_CATEGORIES.value.format(
                     login=self.fake_login, scenario=self.scenario_type
                 ),
-                additional_params=self.additional_params,
                 headers=self.get_headers,
             ).json()
         ).market_categories_info
@@ -110,17 +100,14 @@ class PostsFrontend:
         query = self.get_market_categories()[0].saas_query
         response = ScenarioResponse(
             **self.api.post(
-                path=PostsEndpoints.SCENARIO_DATA.value.format(
-                    path=ScenarioPath[self.scenario_type.name]
-                ),
+                path=PostsEndpoints.SCENARIO_DATA.value,
                 json={
-                    "q": query,
+                    "query": query,
                     "page": page_id,
                     "object_type": CATEGORY,
-                    "link_type": self.link_type,
-                    "pageNumber": 1
+                    "scenario": self.scenario_type,
+                    "pageNumber": 1,
                 },
-                additional_params=self.additional_params,
                 headers=self.get_headers,
             ).json()
         )
@@ -244,7 +231,7 @@ class Posts:
                     )
                     for link in existing_links
                 ]
-            case ScenarioType.ST_SHOP:
+            case ScenarioType.ST_SHOP | ScenarioType.ST_HOMEPAGE:
                 return [
                     LinkInfoRequest(
                         description=None if not link.description else link.description,
@@ -256,19 +243,17 @@ class Posts:
     def get_links_by_scenario_type(
         self, page_id: int, links_count: int = 1, **kwargs
     ) -> list[LinkInfoRequest]:
-        link_type = kwargs.pop("link_type", LinkType.LT_DEFAULT)
         links = PostsFrontend(
             api_client=self.api,
             fake_login=self.fake_login,
             scenario_type=self.scenario_type,
-            link_type=link_type,
         ).get_data_by_category(page_id=page_id)[:links_count]
         match self.scenario_type:
             case ScenarioType.ST_GOOD:
                 return build_links_structure_for_goods(links=links, **kwargs)
-            case ScenarioType.ST_SHOP:
+            case ScenarioType.ST_SHOP | ScenarioType.ST_HOMEPAGE:
                 return build_links_structure_for_shops(
-                    links=links, link_type=link_type, **kwargs
+                    links=links, scenario_type=self.scenario_type, **kwargs
                 )
 
     @allure.step("Создание нового поста")
@@ -300,9 +285,6 @@ class Posts:
         act_link: PostLink,
         exp_link: LinkInfoRequest,
     ):
-        assert (
-            act_link.link_type == exp_link.link_type
-        ), f"Link_type не совпадает: {act_link.link_type} != {exp_link.link_type}"
         assert (
             act_link.domain == exp_link.domain
         ), f"Domain не совпадает: {act_link.domain} != {exp_link.domain}"

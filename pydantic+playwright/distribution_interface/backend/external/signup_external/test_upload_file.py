@@ -3,12 +3,12 @@ from http import HTTPStatus
 import allure
 import pytest
 
+from common.appform.test_data.states import AppFormState
 from common.common.base_enums import (
     FormType,
     StatusMessages,
 )
 
-from distribution_interface.backend.appform.test_data import AppFormState
 from distribution_interface.backend.external.signup_external.helpers import SignupExternal
 
 

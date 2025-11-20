@@ -2,7 +2,7 @@ import pytest
 
 from common.registration.models import TypePlace
 from common.services.test_data import Service
-from common.users.db_actions import User
+from common.users.db_actions import PartnerBloggersUser
 from partner_bloggers.backend.posts.constants import (
     PostStatus,
     ScenarioType,
@@ -13,7 +13,7 @@ from partner_bloggers.backend.posts.test_data import PostRejectReasons
 
 @pytest.fixture
 def get_pb_user_with_approved_place(get_admin_client, type_place: TypePlace):
-    user_with_approved_place = User.get_pb_user_with_approved_place(
+    user_with_approved_place = PartnerBloggersUser.get_pb_user_with_approved_place(
         type_place=type_place, service=Service.CPA
     )
     if not user_with_approved_place:
@@ -28,7 +28,7 @@ def get_user_with_rejected_post(
     scenario_type: ScenarioType,
     type_place: TypePlace,
 ):
-    user_with_rejected_post = User.get_user_with_rejected_post(
+    user_with_rejected_post = PartnerBloggersUser.get_user_with_rejected_post(
         reject_reason=reject_reason,
         scenario_type=scenario_type,
         type_place=type_place,

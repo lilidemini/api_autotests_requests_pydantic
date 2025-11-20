@@ -6,6 +6,19 @@ from typing import Any
 
 import allure
 
+from common.appform.models import (
+    Bank,
+    BankResponse,
+    Bic,
+    BicResponse,
+    SelfEmployed,
+    SelfEmployedResponse,
+    Signer,
+    SignerResponse,
+)
+from common.appform.test_data.form_types_data import FormTypesData
+from common.appform.test_data.states import AppFormState
+from common.appform.utils import get_payment_details
 from common.blob.models import (
     FileUpload,
     FileUploadResponse,
@@ -16,21 +29,6 @@ from common.common.pg_actions import get_user_id
 from config import conf
 from faker import Faker
 
-from distribution_interface.backend.appform.models import (
-    Bank,
-    BankResponse,
-    Bic,
-    BicResponse,
-    SelfEmployed,
-    SelfEmployedResponse,
-    Signer,
-    SignerResponse,
-)
-from distribution_interface.backend.appform.test_data import (
-    AppFormState,
-    FormTypesData,
-)
-from distribution_interface.backend.appform.utils import get_payment_details
 from distribution_interface.backend.external.constants import TEST_IMAGE
 from distribution_interface.backend.external.signup_external.models import (
     EsiaData,

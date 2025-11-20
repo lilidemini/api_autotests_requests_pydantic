@@ -1,5 +1,6 @@
 import allure
 
+from common.common.base_enums import Platform
 from common.frontend.elements.base_element import (
     BaseElement,
     expect,
@@ -34,13 +35,18 @@ class EmptyPlaceModule(BaseElement):
 
     @allure.step("Нажатие кнопки скрытия площадки")
     def click_hide_place_button(self, *, is_hidden: bool = True):
-        expect(self.elements.hide_button).to_be_enabled()
-        expect(self.elements.hide_button).to_have_text(
+        hide_button = (
+            self.elements.hide_button.first_element()
+            if self.parent.platform == Platform.DESKTOP
+            else self.elements.hide_button.last_element()
+        )
+        expect(hide_button).to_be_enabled()
+        expect(hide_button).to_have_text(
             self.parent.test_data.button_show_place
             if is_hidden
             else self.parent.test_data.button_hide_place
         )
-        self.elements.hide_button.click()
+        hide_button.click()
 
     @allure.step("Проверка названия площадки")
     def check_place_name(self, name: str):

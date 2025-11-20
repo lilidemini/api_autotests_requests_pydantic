@@ -1,6 +1,10 @@
 import allure
 import pytest
 
+from common.appform.helpers import AppFormBackend
+from common.appform.test_data.form_types_data import FormTypesData
+from common.appform.test_data.states import AppFormState
+from common.appform.utils import select_country
 from common.common.base_enums import (
     FormType,
     Site,
@@ -14,12 +18,6 @@ from common.services.test_data import Service
 from common.users.db_actions import User
 from common.users.test_data import get_fake_login_user
 
-from distribution_interface.backend.appform.helpers import AppFormBackend
-from distribution_interface.backend.appform.test_data import (
-    AppFormState,
-    FormTypesData,
-)
-from distribution_interface.backend.appform.utils import select_country
 from distribution_interface.frontend.pages.appform_page import AppformPage
 
 

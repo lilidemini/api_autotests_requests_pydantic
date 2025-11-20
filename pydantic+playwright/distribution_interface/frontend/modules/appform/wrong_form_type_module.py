@@ -1,11 +1,11 @@
 import allure
 
+from common.appform.models import UnsupportedService
 from common.frontend.elements.base_element import (
     BaseElement,
     expect,
 )
 
-from distribution_interface.backend.appform.models import UnsupportedService
 from distribution_interface.frontend.locators.appform.wrong_form_type import WrongFormTypeElements
 from distribution_interface.frontend.test_data.appform_test_data import AppformTestData
 

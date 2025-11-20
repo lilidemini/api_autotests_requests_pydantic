@@ -4,6 +4,9 @@ from enum import Enum
 
 import allure
 
+from common.appform.constants import LegalForm
+from common.appform.models import AppformStateModel
+from common.appform.test_data.states import AppFormState
 from common.common.base_enums import (
     ClidType,
     Condition,
@@ -49,10 +52,6 @@ from psycopg2.extras import (
     RealDictCursor,
     RealDictRow,
 )
-
-from distribution_interface.backend.appform.constants import LegalForm
-from distribution_interface.backend.appform.models import AppformStateModel
-from distribution_interface.backend.appform.test_data import AppFormState
 
 
 class UsersEndpoints(Enum):
@@ -569,33 +568,11 @@ class User:
             assert succeeded, f"Ошибка при генерации клидов, succeeded = {succeeded}"
 
     @staticmethod
-    @allure.step("Получение пользователя с площадкой без модерации в РСЯдБ")
-    def get_pb_user_with_not_moderated_place(
-        type_place: TypePlace, service: Service
-    ) -> str:
-        query = UserSelectionQueries.PB_USER_WITH_NOT_MODERATED_PLACE.get_query(
-            type_place_id=type_place.id,
-            service_id=service,
-            role_id=Roles.PARTNER_BLOGGERS.value,
-        )
-        with DbClient() as db:
-            return db.get_first_row(query=query)
-
-    @staticmethod
     @allure.step("Получение пользователя с контрактом только в РСЯдБ")
     def get_user_with_only_pb_contract() -> str:
         with DbClient() as db:
             return db.get_first_value(
                 query=UserSelectionQueries.USER_WITH_ONLY_PB_CONTRACTS.get_query()
-            )
-
-    @allure.step("Получение названия площадок, добавленных в РСЯдБ")
-    def get_user_pb_places_name(self) -> list[str]:
-        with DbClient() as db:
-            return db.get_list(
-                query=PlacesQueries.USER_PB_PLACES_NAME.get_query(
-                    login=self.structure.login
-                )
             )
 
     @staticmethod
@@ -638,11 +615,39 @@ class User:
             return db.select_all(query=query)[0]
 
     @staticmethod
-    @allure.step("Получение пользователя с одобренным постом")
-    def get_pb_user_with_approved_post() -> str:
-        query = UserSelectionQueries.PB_USER_WITH_APPROVED_POST.get_query()
+    def _prepare_additional_params(
+        service: Service | None = None, place_status: PlaceStatusEnum | None = None
+    ) -> str:
+        params = []
+        if service:
+            params.append(f"apps.yandex_service_id = {service.value}")
+        if place_status:
+            params.append(f"apps.place_status_id = {place_status.id}")
+        return " and " + " and ".join(params) if params else ""
+
+
+class PartnerBloggersUser(User):
+    @staticmethod
+    @allure.step("Получение пользователя с площадкой без модерации в РСЯдБ")
+    def get_pb_user_with_not_moderated_place(
+        type_place: TypePlace, service: Service
+    ) -> str:
+        query = UserSelectionQueries.PB_USER_WITH_NOT_MODERATED_PLACE.get_query(
+            type_place_id=type_place.id,
+            service_id=service,
+            role_id=Roles.PARTNER_BLOGGERS.value,
+        )
         with DbClient() as db:
-            return db.get_first_value(query=query)
+            return db.get_first_row(query=query)
+
+    @allure.step("Получение названия площадок, добавленных в РСЯдБ")
+    def get_user_pb_places_name(self) -> list[str]:
+        with DbClient() as db:
+            return db.get_list(
+                query=PlacesQueries.USER_PB_PLACES_NAME.get_query(
+                    login=self.structure.login
+                )
+            )
 
     @staticmethod
     @allure.step("Получение пользователя с одобренной площадкой в РСЯдБ")
@@ -654,6 +659,17 @@ class User:
         )
         with DbClient() as db:
             return db.get_first_row(query=query)
+
+    @staticmethod
+    @allure.step("Получение пользователя без отклоненных постов")
+    def get_user_without_rejected_post(
+        service: Service, type_place: TypePlace, post_status: PostStatus
+    ) -> str:
+        query = UserSelectionQueries.USER_WITHOUT_REJECTED_POST.get_query(
+            service=service, type_place_id=type_place.id, post_status_id=post_status
+        )
+        with DbClient() as db:
+            return db.get_first_value(query=query)
 
     @staticmethod
     def get_user_with_post(
@@ -700,28 +716,6 @@ class User:
             return db.get_first_row(query=query)
 
     @staticmethod
-    def _prepare_additional_params(
-        service: Service | None = None, place_status: PlaceStatusEnum | None = None
-    ) -> str:
-        params = []
-        if service:
-            params.append(f"apps.yandex_service_id = {service.value}")
-        if place_status:
-            params.append(f"apps.place_status_id = {place_status.id}")
-        return " and " + " and ".join(params) if params else ""
-
-    @staticmethod
-    @allure.step("Получение пользователя без отклоненных постов")
-    def get_user_without_rejected_post(
-        service: Service, type_place: TypePlace, post_status: PostStatus
-    ) -> str:
-        query = UserSelectionQueries.USER_WITHOUT_REJECTED_POST.get_query(
-            service=service, type_place_id=type_place.id, post_status_id=post_status
-        )
-        with DbClient() as db:
-            return db.get_first_value(query=query)
-
-    @staticmethod
     def get_user_with_place_by_timeline_status(
         timeline_status: TimelineStatus, service: Service, *, is_trial: bool
     ) -> tuple[str, int]:
@@ -735,3 +729,12 @@ class User:
             )
             with DbClient() as db:
                 return db.get_first_row(query=query)
+
+    @staticmethod
+    @allure.step("Получение пользователя с клидом в РСЯдБ")
+    def get_pb_user_with_clid(service: Service, form_type: FormType, *, is_trial: bool) -> tuple[str, int]:
+        query = UserSelectionQueries.PB_USER_WITH_CLID.get_query(
+            service_id=service, is_trial=is_trial, form_type_id=form_type
+        )
+        with DbClient() as db:
+            return db.get_first_row(query=query)

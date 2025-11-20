@@ -1,16 +1,14 @@
 from common.frontend.elements.base_element import BaseElement
-from partner_bloggers.backend.posts.constants import PostStatus
 from partner_bloggers.frontend.elements.post_status_block import PostStatusBlock
 from partner_bloggers.frontend.modules.posts.post_delete import PostDeleteModal
 from partner_bloggers.frontend.modules.posts.posts_details_images import PostsDetailsImages
 
 
 class PostsDetailsElements:
-    def __init__(self, page: BaseElement, post_status: PostStatus):
+    def __init__(self, page: BaseElement):
         self.status_block = PostStatusBlock(
             selector='[data-testid="posts__status-block"]',
             parent=page,
-            post_status=post_status,
         )
         self.title = BaseElement(selector="h1", parent=page)
         self.post_link = BaseElement(
@@ -49,6 +47,9 @@ class PostsDetailsElements:
         self.law_copy_btn = BaseElement(
             selector='[data-testid="posts__advertising-law"] input', parent=page
         )
+        self.label_by_text = BaseElement(
+            selector="label.RadioButton-Radio:has-text('{text}')", parent=page
+        )
         self.preview_title = BaseElement(
             selector='[data-testid="posts__preview_title"]', parent=page
         )
@@ -74,5 +75,5 @@ class PostsDetailsElements:
             parent=page,
         )
         self.post_delete_modal = PostDeleteModal(
-            selector='[class="Modal-Content"]', parent=page.parent
+            selector=".Modal-Content, .Drawer-Content", parent=page.parent
         )

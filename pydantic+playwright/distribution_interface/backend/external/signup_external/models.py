@@ -1,22 +1,21 @@
-from pydantic import (
-    BaseModel,
-    StrictInt,
-    StrictStr,
-)
-
-from distribution_interface.backend.appform.models import (
+from common.appform.models import (
     Bank,
     Bic,
 )
-from distribution_interface.backend.appform.test_data import (
+from common.appform.test_data.form_types_data import FormTypesData
+from common.appform.test_data.test_data import (
     ADDRESS,
     DEFAULT_INN,
     DEFAULT_PERSONAL_DATA,
     POSTCODE,
     SNILS,
-    FormTypesData,
 )
-from distribution_interface.backend.appform.utils import select_country
+from common.appform.utils import select_country
+from pydantic import (
+    BaseModel,
+    StrictInt,
+    StrictStr,
+)
 
 
 class SignupState(BaseModel):

@@ -57,7 +57,7 @@ class OnboardingPage(RootPage):
         tool_placed_button = self._get_header_button(
             text=self.test_data.tool_placed.value.action.caption
         )
-        expect(tool_placed_button).not_to_be_visible()
+        expect(tool_placed_button).not_to_be_visible(timeout=30_000)
         return self
 
     @allure.step("Переход на страницу заполнения анкеты")

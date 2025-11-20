@@ -4,6 +4,12 @@ from typing import Any
 
 import allure
 
+from common.appform.helpers import AppFormBackend
+from common.appform.models import (
+    LegalEntity,
+    Signer,
+)
+from common.appform.test_data.states import States
 from common.common.api_client import ApiClient
 from common.common.base_enums import FormType
 from common.common.pg_actions import get_user_id
@@ -20,12 +26,6 @@ from common.services.test_data import (
 from common.users.db_actions import User
 from config import conf
 
-from distribution_interface.backend.appform.helpers import AppFormBackend
-from distribution_interface.backend.appform.models import (
-    LegalEntity,
-    Signer,
-)
-from distribution_interface.backend.appform.test_data import States
 from distribution_interface.backend.external.users_external.models import (
     AutoCreateLegalModel,
     ExistsResponse,

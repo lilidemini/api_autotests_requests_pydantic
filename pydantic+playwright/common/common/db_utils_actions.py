@@ -30,7 +30,8 @@ def wait_for_cache_invalidated():
         wait_for(
             lambda: not db.select_all(
                 query=CommonQueries.GET_INVALIDATE_CACHE.get_query()
-            )
+            ),
+            timeout=30,
         )
 
 

@@ -1,6 +1,7 @@
 import allure
 import pytest
 
+from common.appform.test_data.form_types_data import FormTypesData
 from common.assessor.helpers import Assessor
 from common.onboarding.common.constants import TimelineStatus
 from common.onboarding.common.helpers import Onboarding
@@ -9,8 +10,6 @@ from common.programs.helpers import Programs
 from common.registration.models import TypePlace
 from common.services.test_data import Service
 from common.users.db_actions import User
-
-from distribution_interface.backend.appform.test_data import FormTypesData
 
 
 @allure.id(745117)

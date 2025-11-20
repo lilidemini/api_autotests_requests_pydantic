@@ -151,6 +151,7 @@ from common.services.test_data import Service
                 Service.PREMIUM_360,
                 Service.EDA,
                 Service.YA_BROWSER_CASHBACK,
+                Service.RSYA,
             ],
         ),
     ],

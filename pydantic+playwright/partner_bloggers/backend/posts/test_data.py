@@ -9,7 +9,6 @@ from common.common.utills import (
 from common.registration.models import TypePlace
 from common.registration.utils import get_random_place_link
 from partner_bloggers.backend.posts.constants import (
-    LinkType,
     PostCreationErrors,
     PostUrlErrors,
     ScenarioType,
@@ -19,25 +18,7 @@ from partner_bloggers.backend.posts.models import (
     PostModerationValidationModel,
     PostUrlsModel,
     RejectReasons,
-    ScenarioModel,
 )
-
-
-class Scenarios(Enum):
-    GOODS = ScenarioModel(
-        scenario_type=ScenarioType.ST_GOOD, link_type=LinkType.LT_DEFAULT
-    )
-    SHOPS = ScenarioModel(
-        scenario_type=ScenarioType.ST_SHOP, link_type=LinkType.LT_DEFAULT
-    )
-    SHOPS_WITH_URLS = ScenarioModel(
-        scenario_type=ScenarioType.ST_SHOP,
-        link_type=LinkType.LT_PARTNER_LINK,
-    )
-
-    @classmethod
-    def get_scenarios(cls):
-        return [(data.value.scenario_type, data.value.link_type) for data in cls]
 
 
 class PostCreationValidation(Enum):
@@ -52,9 +33,9 @@ class PostCreationValidation(Enum):
         scenario_type=ScenarioType.ST_SHOP,
     )
     CHECK_LINK_TYPE = PostCreationValidationModel(
-        validation_field="link_type",
+        validation_field="domain",
         error_message=PostCreationErrors.NO_LINK_TYPE_AND_DOMAIN,
-        scenario_type=ScenarioType.ST_SHOP,
+        scenario_type=ScenarioType.ST_HOMEPAGE,
     )
 
     @classmethod

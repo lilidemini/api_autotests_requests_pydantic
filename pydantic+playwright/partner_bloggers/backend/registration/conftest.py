@@ -27,8 +27,8 @@ def get_existing_place_link(type_place: TypePlace):
 
 
 @pytest.fixture
-def get_referrer_with_fraud_conditions(
-    get_admin_client, form_type: FormTypesData, *, is_trial: bool, is_fraud: bool
+def get_user_with_clid(
+    get_admin_client, form_type: FormTypesData, *, is_trial: bool
 ):
     referrer_with_clid = PartnerBloggersUser.get_pb_user_with_clid(
         service=Service.CPA,
@@ -37,12 +37,17 @@ def get_referrer_with_fraud_conditions(
     )
     if not referrer_with_clid:
         pytest.skip("Не найден подходящий пользователь")
+    return get_admin_client, *referrer_with_clid
 
-    with allure.step("Подготовка условий для проверки фрода реферальной регистрации"):
-        login, clid = referrer_with_clid
-        if is_fraud:
-            update_appform_inn(form_type=form_type, login=login)
-        else:
-            delete_appforms_by_inn(form_type=form_type)
 
-    return get_admin_client, login, clid
+@pytest.fixture
+@allure.step("Получение пользователя с клидом для проверки реферальной регистрации")
+def get_referrer_with_fraud_conditions(
+    get_user_with_clid, form_type: FormTypesData, *, is_fraud: bool
+):
+    api_client, login, clid = get_user_with_clid
+    if is_fraud:
+        update_appform_inn(form_type=form_type, login=login)
+    else:
+        delete_appforms_by_inn(form_type=form_type)
+    return api_client, login, clid

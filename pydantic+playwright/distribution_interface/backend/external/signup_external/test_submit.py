@@ -3,18 +3,18 @@ from http import HTTPStatus
 import allure
 import pytest
 
+from common.appform.constants import LegalForm
+from common.appform.helpers import AppFormBackend
+from common.appform.test_data.form_types_data import FormTypesData
+from common.appform.test_data.states import (
+    AppFormState,
+    States,
+)
 from common.common.base_enums import FormType
 from common.contract.helpers import Contract
 from common.registration.models import TypePlace
 from common.services.test_data import Service
 
-from distribution_interface.backend.appform.constants import LegalForm
-from distribution_interface.backend.appform.helpers import AppFormBackend
-from distribution_interface.backend.appform.test_data import (
-    AppFormState,
-    FormTypesData,
-    States,
-)
 from distribution_interface.backend.external.constants import ErrorMessages
 from distribution_interface.backend.external.signup_external.helpers import SignupExternal
 

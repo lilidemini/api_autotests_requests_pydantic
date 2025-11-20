@@ -42,17 +42,20 @@ class UserSelectionQueries(BaseQuery):
     USER_BY_STATISTICS_TABLE = "get_user_by_statistics_table.sql"
     USER_SIGNUP_FORM = "get_user_signup_form.sql"
     USER_STATUS = "get_user_status.sql"
-    PB_USER_WITH_NOT_MODERATED_PLACE = "get_pb_user_with_not_moderated_place.sql"
     USER_WITH_ONLY_PB_CONTRACTS = "get_user_with_only_pb_contract.sql"
     USER_BY_ROLE_AND_FORM_TYPE = "get_user_by_role_and_form_type.sql"
     USER_CURRENCY = "get_user_currency.sql"
-    PB_USER_WITH_APPROVED_PLACE = "get_pb_user_with_approved_place.sql"
     USER_WITH_POST = "get_user_with_post.sql"
     USER_WITHOUT_POST = "get_user_without_post.sql"
     USER_WITHOUT_REJECTED_POST = "get_user_without_rejected_posts.sql"
     USER_WITH_REJECTED_POST = "get_user_with_rejected_post.sql"
     ACTIVE_DI_USERS = "get_active_di_users.sql"
     APPLICATION = "get_application.sql"
+
+    # only partner bloggers users
+    PB_USER_WITH_NOT_MODERATED_PLACE = "get_pb_user_with_not_moderated_place.sql"
+    PB_USER_WITH_APPROVED_PLACE = "get_pb_user_with_approved_place.sql"
+    PB_USER_WITH_CLID = "get_pb_user_with_clid.sql"
     PB_USER_WITH_PLACE_BY_TIMELINE = "get_pb_user_with_place_by_timeline.sql"
 
 
@@ -157,6 +160,9 @@ class AppformQueries(BaseQuery):
     LEGAL_USER_BY_APP_FORM_STATE = "get_legal_user_by_appform_state.sql"
     RESIDENT_LEGAL_BLOCK = "get_resident_legal_block.sql"
     PAYMENT_DETAILS = "get_payment_details.sql"
+    DELETE_SIGN_UP_BLOCK_BY_INN = "delete_sign_up_block_by_inn.sql"
+    UPDATE_SIGN_UP_INN = "update_sign_up_inn.sql"
+    UPDATE_ESIA_DATA = "update_esia_data.sql"
 
 
 class PromoQueries(BaseQuery):
@@ -187,6 +193,13 @@ class PostsQueries(BaseQuery):
     GET_POST_LINK = "get_post_link_by_type_place.sql"
     UPDATE_CREATION_DATE_OF_POST_LINK = "update_creation_date_of_post_link.sql"
     UPDATE_SHORT_LINK = "update_short_link.sql"
+
+
+class RegistrationQueries(BaseQuery):
+    __ALIAS__ = "registration"
+    GET_REFERRER_CLID = "get_referrer_clid.sql"
+    REFERRAL_REGISTRATION_FRAUD = "get_referral_registration_fraud.sql"
+    UPDATE_REFERRAL_REGISTRATION_FRAUD = "update_referral_registration_fraud.sql"
 
 
 def _read_query_from_file(path: str, **kwargs) -> str:

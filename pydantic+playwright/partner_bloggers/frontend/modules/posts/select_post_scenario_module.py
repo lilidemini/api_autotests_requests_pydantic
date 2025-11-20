@@ -2,14 +2,12 @@ from typing import Self
 
 import allure
 
+from common.common.base_enums import Platform
 from common.frontend.elements.base_element import (
     BaseElement,
     expect,
 )
-from partner_bloggers.backend.posts.constants import (
-    LinkType,
-    ScenarioType,
-)
+from partner_bloggers.backend.posts.constants import ScenarioType
 from partner_bloggers.frontend.locators.posts.select_post_scenario import SelectPostScenarioElements
 from partner_bloggers.frontend.test_data.onboarding_test_data import PartnerBloggersOnboardingTestData
 
@@ -19,24 +17,24 @@ class SelectPostScenarioModule(BaseElement):
         self,
         selector,
         parent,
+        platform: Platform,
         scenario_type: ScenarioType | None = None,
-        link_type: LinkType | None = None,
     ):
         super().__init__(selector, parent)
-        self.link_type = link_type
         self.scenario_type = scenario_type
-        self.test_data = PartnerBloggersOnboardingTestData().test_data
+        self.platform = platform
+        self.test_data = PartnerBloggersOnboardingTestData(self.platform).test_data
         self.elements = SelectPostScenarioElements(self)
 
     @allure.step("Выбрать сценарий поста")
     def select_scenario(self) -> Self:
-        match (self.scenario_type, self.link_type):
-            case (ScenarioType.ST_GOOD, _):
+        match self.scenario_type:
+            case ScenarioType.ST_GOOD:
                 self.elements.select_goods_scenario_button.click()
-            case (_, LinkType.LT_PARTNER_LINK):
-                self.elements.select_links_scenario_button.click()
-            case _:
+            case ScenarioType.ST_SHOP:
                 self.elements.select_shops_scenario_button.click()
+            case ScenarioType.ST_HOMEPAGE:
+                self.elements.select_links_scenario_button.click()
         return self
 
     @allure.step("Проверка отображения элементов")

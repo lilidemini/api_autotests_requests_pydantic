@@ -53,6 +53,7 @@ from common.appform.test_data.states import States
 from common.appform.test_data.test_data import (
     ADDRESS,
     BOUND_STATUS,
+    CHAPTER_ID,
     COMPANY_NAME,
     DEFAULT_INN,
     DEFAULT_PERSONAL_DATA,
@@ -69,6 +70,7 @@ from common.appform.test_data.test_data import (
 from common.appform.utils import (
     get_countries_from_db,
     get_payment_details,
+    make_personal_filled_by_esia,
     select_country,
 )
 from common.blob.helpers import Blob
@@ -321,8 +323,8 @@ class AppFormBackend:
         ).data
 
     @allure.step("Заполнение данных подписанта")
-    def fill_signer(self) -> Signer:
-        signer = self.prepare_signer()
+    def fill_signer(self, *, auto_check: bool = False) -> Signer:
+        signer = self.prepare_signer(auto_check=auto_check)
         self.api.post(
             path=AppFormEndpoints.SIGNUP_SIGNER.get_formatted_url(self.is_resident),
             headers=self.get_headers,
@@ -332,11 +334,16 @@ class AppFormBackend:
         return signer
 
     @allure.step("Подготовка данных подписанта")
-    def prepare_signer(self) -> Signer:
+    def prepare_signer(self, *, auto_check: bool = False) -> Signer:
+        document_type = (
+            CHAPTER_ID
+            if auto_check
+            else random.choice(self.get_signer().possible_document_types).id
+        )
         signer = Signer(
             position=self.faker.text(max_nb_chars=10),
             full_name=self.faker.name(),
-            document_type=random.choice(self.get_signer().possible_document_types).id,
+            document_type=document_type,
         )
         if signer.document_type in (7, 14):
             blob_info = self.blob.upload_file(
@@ -459,15 +466,17 @@ class AppFormBackend:
         ), "Проверка названия файла"
 
     @allure.step("Заполнение анкеты")
-    def fill_appform(self, form_type: FormTypesData):
+    def fill_appform(self, form_type: FormTypesData, *, auto_check: bool = False):
         self.fill_signup_type(form_type)
         if form_type == FormTypesData.LEGAL_ENTITY_RU:
             self.fill_legal_entity()
-            self.fill_signer()
+            self.fill_signer(auto_check=auto_check)
         elif form_type == FormTypesData.SELF_EMPLOYED_RU:
             self.fill_personal()
             self.fill_self_employed()
             self.fill_snils()
+            if auto_check:
+                make_personal_filled_by_esia(self.fake_login)
         else:
             self.fill_personal()
             if self.is_resident:
@@ -603,7 +612,7 @@ class AppFormBackend:
         assert self.get_personal() == expected_data, "Проверка персональных данных"
 
     @allure.step("Проверка базовых блоков анкеты")
-    def check_base_blocks(self, form_type: FormTypesData, service: Service):
+    def check_base_blocks(self, form_type: FormTypesData):
         blocks = get_blocks(
             lang=self.lang, is_resident=self.is_resident, form_type=form_type
         )
@@ -635,7 +644,7 @@ class AppFormBackend:
 
     @allure.step("Проверка блоков анкеты")
     def check_appform_blocks(self, form_type: FormTypesData, service: Service):
-        blocks = self.check_base_blocks(form_type=form_type, service=service)
+        blocks = self.check_base_blocks(form_type=form_type)
         if form_type == FormTypesData.LEGAL_ENTITY_RU:
             assert (
                 self.get_legal_entity() == blocks.legal_entity

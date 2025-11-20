@@ -64,3 +64,10 @@ def get_payment_details(
         if not result:
             pytest.skip("Расчетный счет по заданному паттерну не найден")
     return result[0]
+
+
+@allure.step("Сделать персональные данные заполненными из ЕСИА")
+def make_personal_filled_by_esia(login: str) -> None:
+    query = AppformQueries.UPDATE_ESIA_DATA.get_query(login=login)
+    with DbClient() as db:
+        db.cursor.execute(query=query)

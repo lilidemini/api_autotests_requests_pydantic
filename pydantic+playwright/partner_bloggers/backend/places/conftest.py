@@ -5,7 +5,7 @@ from common.common.utills import format_place_name
 from common.pg_queries.queries import PlacesQueries
 from common.registration.models import TypePlace
 from common.services.test_data import Service
-from common.users.db_actions import User
+from common.users.db_actions import PartnerBloggersUser
 from common.users.helpers import AdminUser
 from config import conf
 
@@ -14,8 +14,10 @@ from config import conf
 def get_pb_user_with_not_moderated_place(
     get_dev_client, type_place: TypePlace, service: Service
 ):
-    user_with_with_not_moderated_place = User.get_pb_user_with_not_moderated_place(
-        type_place=type_place, service=service
+    user_with_with_not_moderated_place = (
+        PartnerBloggersUser.get_pb_user_with_not_moderated_place(
+            type_place=type_place, service=service
+        )
     )
     if not user_with_with_not_moderated_place:
         pytest.skip("Не найден подходящий пользователь")

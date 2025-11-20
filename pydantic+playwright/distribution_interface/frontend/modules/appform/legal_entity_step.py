@@ -2,13 +2,13 @@ import random
 
 import allure
 
+from common.appform.models import LegalEntity
+from common.appform.test_data.test_data import DEFAULT_INN
 from common.frontend.elements.base_element import (
     BaseElement,
     expect,
 )
 
-from distribution_interface.backend.appform.models import LegalEntity
-from distribution_interface.backend.appform.test_data import DEFAULT_INN
 from distribution_interface.frontend.locators.appform.legal_entity_step import LegalEntityElements
 from distribution_interface.frontend.test_data.appform_test_data import (
     FORM_TYPES_LEN_WO_IP,

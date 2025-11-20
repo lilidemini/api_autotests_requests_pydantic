@@ -255,6 +255,18 @@ class BrowserCashbackResources(ServiceAvailabilityStructure):
     resources = (*BrowserCashbackTrialResources.resources, Resources.FINANCE)
 
 
+class RSYATrialResources(ServiceAvailabilityStructure):
+    role = Role.PARTNER_RSYA_TRIAL
+    service = Service.RSYA
+    resources = Resources.get_base_offer_partner_resources()
+
+
+class RSYAResources(ServiceAvailabilityStructure):
+    role = Role.PARTNER_RSYA
+    service = Service.RSYA
+    resources = (*RSYATrialResources.resources, Resources.FINANCE)
+
+
 class MarketManagerResources(ServiceAvailabilityStructure):
     role = Role.MANAGER_MARKET
     service = Service.MARKET
@@ -352,6 +364,12 @@ class BrowserCashbackManagerResources(ServiceAvailabilityStructure):
     resources = Resources.get_base_manager_resources()
 
 
+class RSYAManagerResources(ServiceAvailabilityStructure):
+    role = Role.MANAGER_RSYA
+    service = Service.RSYA
+    resources = Resources.get_base_manager_resources()
+
+
 class MarketPartnerResources(ServiceAvailabilityStructure):
     role = Role.PARTNER_MARKET
     service = Service.MARKET
@@ -420,6 +438,12 @@ class AdapterPartnerResources(ServiceAvailabilityStructure):
     resources = Resources.get_base_partner_resources()
 
 
+class RSYAPartnerResources(ServiceAvailabilityStructure):
+    role = Role.PARTNER_RSYA
+    service = Service.RSYA
+    resources = Resources.get_base_partner_resources()
+
+
 class AdminResources(ServiceAvailabilityStructure):
     role = Role.ADMIN
     service = Service.NEW
@@ -441,6 +465,7 @@ class ResourcesTestData(Enum):
         EdaManagerResources,
         DirectManagerResources,
         BrowserCashbackManagerResources,
+        RSYAManagerResources,
     ]
     PARTNER = [
         MarketPartnerResources,
@@ -450,6 +475,7 @@ class ResourcesTestData(Enum):
         TaxiPartnerResources,
         DesktopPartnerResources,
         AdapterPartnerResources,
+        RSYAPartnerResources,
     ]
     OFFER_PARTNER = [
         MarketResources,
@@ -482,6 +508,7 @@ class ResourcesTestData(Enum):
         DirectTrialResources,
         BrowserCashbackResources,
         BrowserCashbackTrialResources,
+        RSYATrialResources,
     ]
     OFFER_PARTNER_WO_TRIAL = [
         MarketResources,
@@ -501,6 +528,7 @@ class ResourcesTestData(Enum):
         EdaResources,
         DirectResources,
         BrowserCashbackResources,
+        RSYAResources,
     ]
 
     def get_resources(self):

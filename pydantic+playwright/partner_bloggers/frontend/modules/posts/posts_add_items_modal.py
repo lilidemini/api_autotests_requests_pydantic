@@ -10,7 +10,7 @@ from partner_bloggers.frontend.test_data.posts.posts_test_data import PostsTestD
 class PostsAddItemsModal(BaseElement):
     def __init__(self, selector, parent):
         super().__init__(selector, parent)
-        self.test_data = PostsTestData().test_data
+        self.test_data = PostsTestData(self.parent.platform).test_data
         self.elements = PostsAddItemsModalElements(self)
 
     @allure.step("Создать пост")

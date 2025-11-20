@@ -29,6 +29,7 @@ def service_to_user_mapper(service: Service | str) -> str:
         Service.YA_BROWSER_CASHBACK: "yndx-robot-toster-cshb-yb",
         Service.REALTY: "yndx-robot-toster-realty",
         Service.RYTHM: "yndx-robot-toster-rythm",
+        Service.RSYA: "yndx-robot-toster-rsya",
     }[service]
 
 

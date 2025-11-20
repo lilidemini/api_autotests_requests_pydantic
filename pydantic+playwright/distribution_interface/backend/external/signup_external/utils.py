@@ -1,12 +1,11 @@
 import allure
 
-from common.common.pg_actions import get_bank_info_from_db
-
-from distribution_interface.backend.appform.models import (
+from common.appform.models import (
     Bic,
     SignupState,
 )
-from distribution_interface.backend.appform.test_data import AppFormState
+from common.appform.test_data.states import AppFormState
+from common.common.pg_actions import get_bank_info_from_db
 
 
 @allure.step("Сравнение информации о банке из внешней ручки и БД")

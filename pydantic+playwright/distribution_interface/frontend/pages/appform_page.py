@@ -2,6 +2,14 @@ from typing import Self
 
 import allure
 
+from common.appform.models import (
+    Bank,
+    CountriesStructure,
+    LegalEntity,
+    Personal,
+    SignupType,
+)
+from common.appform.test_data.form_types_data import FormTypesData
 from common.common.base_enums import FormType
 from common.frontend.elements.base_element import expect
 from common.frontend.pages.root_page import RootPage
@@ -13,14 +21,6 @@ from common.users.db_actions import User
 from common.users.test_data import get_fake_login_user
 from playwright.sync_api import Page
 
-from distribution_interface.backend.appform.models import (
-    Bank,
-    CountriesStructure,
-    LegalEntity,
-    Personal,
-    SignupType,
-)
-from distribution_interface.backend.appform.test_data import FormTypesData
 from distribution_interface.frontend.locators.appform.common import AppformElements
 
 
@@ -50,9 +50,13 @@ class AppformPage(RootPage):
     def fill_first_step(
         self, form_type: FormTypesData, country: CountriesStructure | None = None
     ) -> Self:
-        self.elements.first_step.fill_form(form_type_label=form_type.value["label"], country=country)
+        self.elements.first_step.fill_form(
+            form_type_label=form_type.value["label"], country=country
+        )
         self.elements.first_step.submit()
-        expect(self.elements.first_step.elements.country_selector).not_to_be_visible(timeout=30_000)
+        expect(self.elements.first_step.elements.country_selector).not_to_be_visible(
+            timeout=30_000
+        )
         return self
 
     @allure.step("Заполнение шага с персональными данными")
@@ -97,7 +101,9 @@ class AppformPage(RootPage):
         return self
 
     @allure.step("Проверка элементов первого шага анкеты")
-    def check_first_step(self, signup_type_info: SignupType, country: CountriesStructure) -> Self:
+    def check_first_step(
+        self, signup_type_info: SignupType, country: CountriesStructure
+    ) -> Self:
         self.elements.first_step.check_elements(signup_type_info.possible_form_types)
         self.elements.first_step.check_unsupported_services(
             signup_type_info, country, is_resident=self.is_resident
@@ -107,10 +113,15 @@ class AppformPage(RootPage):
     @allure.step("Проверка сообщения о выборе неподходящего типа сотрудничества")
     def check_unsupported_services(self, unsupported_services: list[Service]):
         unsupported_services = [
-            ServiceTitle.get_service_title(service=service, lang=self.lang).title for service in unsupported_services
+            ServiceTitle.get_service_title(service=service, lang=self.lang).title
+            for service in unsupported_services
         ]
-        wrong_form_type_module = self.elements.first_step.elements.wrong_form_type_module
-        text = wrong_form_type_module.test_data.unsupported_services.format(services=", ".join(unsupported_services))
+        wrong_form_type_module = (
+            self.elements.first_step.elements.wrong_form_type_module
+        )
+        text = wrong_form_type_module.test_data.unsupported_services.format(
+            services=", ".join(unsupported_services)
+        )
         expect(wrong_form_type_module.elements.unsupported_subtitle).to_have_text(text)
 
     @allure.step("Проверка элементов шага с персональными данными")

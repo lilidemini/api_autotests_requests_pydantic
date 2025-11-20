@@ -1,7 +1,4 @@
-from enum import (
-    IntEnum,
-    StrEnum,
-)
+from enum import IntEnum
 
 CATEGORY = 3
 CPA_POST_SALT = 9598847245
@@ -21,6 +18,7 @@ class PostStatus(IntEnum):
 class ScenarioType(IntEnum):
     ST_GOOD = 1
     ST_SHOP = 3
+    ST_HOMEPAGE = 5
 
     @classmethod
     def get_scenario_types(cls):
@@ -30,11 +28,6 @@ class ScenarioType(IntEnum):
 class LinkType(IntEnum):
     LT_DEFAULT = 0
     LT_PARTNER_LINK = 1
-
-
-class ScenarioPath(StrEnum):
-    ST_GOOD = "auction"
-    ST_SHOP = "domain"
 
 
 class PostCreationErrors:

@@ -1,6 +1,5 @@
 from common.registration.models import TypePlace
 from partner_bloggers.backend.posts.constants import (
-    LinkType,
     PostStatus,
     ScenarioType,
 )
@@ -53,6 +52,7 @@ class CategoryInfo(BaseModel):
 class ScenarioResponse(BaseModel):
     ST_GOOD: list[GoodsItem] | None
     ST_SHOP: list[ShopsItem] | None
+    ST_HOMEPAGE: list[ShopsItem] | None
 
 
 class CategoriesInfoResponse(BaseModel):
@@ -73,7 +73,6 @@ class BaseLink(BaseModel):
     images: list[str]
     domain: StrictStr | None
     promo_data: list[PromoData]
-    link_type: LinkType | None
     redirect_url: StrictStr | None
     description: StrictStr | None
 
@@ -181,11 +180,6 @@ class ExistenceResponse(BaseModel):
     objects: list[ExistenceInfo]
 
 
-class ScenarioModel(BaseModel):
-    scenario_type: ScenarioType
-    link_type: LinkType
-
-
 class PostCreationValidationModel(BaseModel):
     scenario_type: ScenarioType
     validation_field: str
@@ -249,7 +243,7 @@ def build_promo_data_structure(promo_data: list[PromoData]) -> list[PromoData]:
 
 
 def build_links_structure_for_shops(
-    links: list[ShopsItem], link_type: LinkType, **kwargs
+    links: list[ShopsItem], scenario_type: ScenarioType, **kwargs
 ) -> list[LinkInfoRequest]:
     return [
         LinkInfoRequest(
@@ -259,10 +253,9 @@ def build_links_structure_for_shops(
             url=link.url,
             description=link.shop_description,
             domain=kwargs.get("domain", link.url),
-            link_type=link_type,
             promo_data=build_promo_data_structure(promo_data=link.promo_data) or [],
             redirect_url=generate_shop_link(link.url)
-            if link_type == LinkType.LT_PARTNER_LINK
+            if scenario_type == ScenarioType.ST_HOMEPAGE
             else None,
         )
         for link in links

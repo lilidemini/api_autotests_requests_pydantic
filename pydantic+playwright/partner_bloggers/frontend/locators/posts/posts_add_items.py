@@ -10,7 +10,7 @@ class PostsAddItemsElements:
             selector='[data-tooltip-anchor="cpa-gen__categories-list"]', parent=page
         )
         self.category = BaseElement(
-            selector='(//*[@data-tooltip-anchor="cpa-gen__categories-list"]//button)[4]',
+            selector='(//*[@data-tooltip-anchor="cpa-gen__categories-list"]//button)[2]',
             parent=page,
         )
         self.search_result_title = BaseElement(
@@ -21,7 +21,7 @@ class PostsAddItemsElements:
             parent=page,
         )
         self.add_items_modal = PostsAddItemsModal(
-            selector="div.Modal-Content", parent=page.parent
+            selector="div.Modal-Content, div.Drawer-Content", parent=page.parent
         )
         self.shop_link = BaseElement(
             selector='[data-testid="posts__search-results-item"] a', parent=page

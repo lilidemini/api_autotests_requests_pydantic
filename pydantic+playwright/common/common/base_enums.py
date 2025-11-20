@@ -57,3 +57,8 @@ class StatusMessages(StrEnum):
 
 class FeatureFlag(StrEnum):
     SYNC_OWNERSHIP = "sync_ownership"
+
+
+class Platform(StrEnum):
+    DESKTOP = "DESKTOP"
+    MOBILE = "MOBILE"

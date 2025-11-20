@@ -3,15 +3,15 @@ from http import HTTPStatus
 import allure
 import pytest
 
+from common.appform.constants import LegalForm
+from common.appform.helpers import AppFormBackend
+from common.appform.test_data.states import AppFormState
+from common.appform.utils import get_payment_details
 from common.common.base_enums import (
     FormType,
     StatusMessages,
 )
 
-from distribution_interface.backend.appform.constants import LegalForm
-from distribution_interface.backend.appform.helpers import AppFormBackend
-from distribution_interface.backend.appform.test_data import AppFormState
-from distribution_interface.backend.appform.utils import get_payment_details
 from distribution_interface.backend.external.signup_external.helpers import SignupExternal
 from distribution_interface.backend.external.signup_external.utils import check_bank_info_from_db
 

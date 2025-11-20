@@ -1,5 +1,7 @@
 import allure
 
+from common.appform.models import Bank
+from common.appform.test_data.test_data import BIC
 from common.common.base_enums import FormType
 from common.frontend.elements.base_element import (
     BaseElement,
@@ -7,8 +9,6 @@ from common.frontend.elements.base_element import (
 )
 from faker import Faker
 
-from distribution_interface.backend.appform.models import Bank
-from distribution_interface.backend.appform.test_data import BIC
 from distribution_interface.frontend.locators.appform.payment_details_step import PaymentDetailsStepElements
 from distribution_interface.frontend.test_data.appform_test_data import (
     WRONG_NUM,

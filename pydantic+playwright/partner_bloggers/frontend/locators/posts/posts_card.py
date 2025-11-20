@@ -1,10 +1,9 @@
 from common.frontend.elements.base_element import BaseElement
-from partner_bloggers.backend.posts.constants import PostStatus
 from partner_bloggers.frontend.elements.post_status_block import PostStatusBlock
 
 
 class PostsCardElements:
-    def __init__(self, page: BaseElement, post_status: PostStatus):
+    def __init__(self, page: BaseElement):
         self.post_title = BaseElement(
             selector='[data-testid="posts__post-title"]', parent=page
         )
@@ -21,8 +20,9 @@ class PostsCardElements:
             selector='[data-testid="posts__post-definition"] span:first-child',
             parent=page,
         )
-        self.post_url = BaseElement(
-            selector='[data-testid="posts__post-definition"] > div', parent=page
+        self.post_definition_by_text = BaseElement(
+            selector='[data-testid="posts__post-definition"]:has-text("{text}") > div',
+            parent=page,
         )
         self.post_url_copy_btn = BaseElement(
             selector='[data-testid="posts__post-definition"] button', parent=page
@@ -41,7 +41,5 @@ class PostsCardElements:
             selector='[data-testid="posts__show-more"]', parent=page
         )
         self.status_block = PostStatusBlock(
-            selector='[data-testid="posts__status-block"]',
-            parent=page,
-            post_status=post_status,
+            selector='[data-testid="posts__status-block"]', parent=page
         )

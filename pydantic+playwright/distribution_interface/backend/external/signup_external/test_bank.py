@@ -3,19 +3,19 @@ from http import HTTPStatus
 import allure
 import pytest
 
+from common.appform.constants import LegalForm
+from common.appform.helpers import AppFormBackend
+from common.appform.models import Bank
+from common.appform.test_data.states import AppFormState
+from common.appform.test_data.test_data import (
+    ACCOUNT_NUMBER,
+    BIC,
+)
 from common.common.base_enums import (
     FormType,
     StatusMessages,
 )
 
-from distribution_interface.backend.appform.constants import LegalForm
-from distribution_interface.backend.appform.helpers import AppFormBackend
-from distribution_interface.backend.appform.models import Bank
-from distribution_interface.backend.appform.test_data import (
-    ACCOUNT_NUMBER,
-    BIC,
-    AppFormState,
-)
 from distribution_interface.backend.external.constants import ErrorMessages
 from distribution_interface.backend.external.signup_external.helpers import SignupExternal
 

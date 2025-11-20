@@ -10,21 +10,26 @@ import pytest
 
 from _pytest.config.argparsing import Parser
 from _pytest.fixtures import SubRequest
+from common.appform.constants import LegalForm
+from common.appform.helpers import (
+    AppForm,
+    AppFormBackend,
+)
+from common.appform.test_data.form_types_data import FormTypesData
+from common.appform.test_data.states import AppFormState
 from common.assessor.helpers import Assessor
 from common.assessor.test_data import FormTypeLabel
 from common.common.api_client import ApiClient
 from common.common.base_enums import (
     Environment,
     FormType,
+    Platform,
     Site,
     UrlPath,
 )
 from common.common.base_models import PassportUserStructure
 from common.common.db_client import DbClient
-from common.common.db_utils_actions import (
-    add_info_into_inn_mock,
-    add_info_into_inn_valid_rule,
-)
+from common.common.db_utils_actions import add_info_into_inn_valid_rule
 from common.common.passport_client import PassportClient
 from common.common.roles import Role
 from common.common.tus_client import TusClient
@@ -58,16 +63,6 @@ from config import conf
 from playwright.sync_api import (
     BrowserContext,
     Page,
-)
-
-from distribution_interface.backend.appform.constants import LegalForm
-from distribution_interface.backend.appform.helpers import (
-    AppForm,
-    AppFormBackend,
-)
-from distribution_interface.backend.appform.test_data import (
-    AppFormState,
-    FormTypesData,
 )
 
 
@@ -107,15 +102,6 @@ def pytest_collection_modifyitems(
     items[:] = selected_items
 
 
-@pytest.fixture(scope="session")
-def browser_context_args(browser_context_args):
-    return {
-        **browser_context_args,
-        "base_url": conf.base_url,
-        "ignore_https_errors": True,
-    }
-
-
 @pytest.fixture(scope="session", autouse=True)
 def extra_params(request: SubRequest) -> None:
     base_url = request.config.getoption("base_url")
@@ -134,15 +120,32 @@ def extra_params(request: SubRequest) -> None:
     conf.is_pb = UrlPath.PARTNER_BLOGGERS in conf.base_url
 
 
-@pytest.fixture
-def get_client_with_new_user() -> tuple[ApiClient, PassportUserStructure]:
+@pytest.fixture(scope="session")
+def get_client_with_new_user_s() -> tuple[ApiClient, PassportUserStructure]:
     api, user = f_get_client_with_new_user()
     yield api, user
     TusClient().unlock_account(uid=user.uid)
 
 
-@pytest.fixture(scope="session")
-def get_client_with_new_user_s() -> tuple[ApiClient, PassportUserStructure]:
+@pytest.fixture
+def platform():
+    return Platform.DESKTOP
+
+
+@pytest.fixture
+def browser_context_args(browser_context_args, playwright, platform: Platform):
+    browser_context_args = {
+        **browser_context_args,
+        "base_url": conf.base_url,
+        "ignore_https_errors": True,
+    }
+    if platform == Platform.MOBILE:
+        browser_context_args.update(**playwright.devices["iPhone 15"])
+    return browser_context_args
+
+
+@pytest.fixture
+def get_client_with_new_user() -> tuple[ApiClient, PassportUserStructure]:
     api, user = f_get_client_with_new_user()
     yield api, user
     TusClient().unlock_account(uid=user.uid)
@@ -226,7 +229,6 @@ def get_user_with_empty_app_form(
 @pytest.fixture
 def get_user_with_empty_app_form_and_inn_mock(get_user_with_empty_app_form, test_user):
     api_client, login = get_user_with_empty_app_form
-    add_info_into_inn_mock(passport=test_user.PASSPORT, inn=test_user.INN)
     add_info_into_inn_valid_rule(inn=test_user.INN)
     return api_client, login
 

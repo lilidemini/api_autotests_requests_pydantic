@@ -1,19 +1,17 @@
 import allure
 
+from common.appform.models import (
+    CountriesStructure,
+    FormTypes,
+    SignupType,
+)
+from common.appform.test_data.form_types_data import FormTypesData
+from common.appform.test_data.test_data import RESIDENT_COUNTRY
 from common.frontend.elements.base_element import (
     BaseElement,
     expect,
 )
 
-from distribution_interface.backend.appform.models import (
-    CountriesStructure,
-    FormTypes,
-    SignupType,
-)
-from distribution_interface.backend.appform.test_data import (
-    RESIDENT_COUNTRY,
-    FormTypesData,
-)
 from distribution_interface.frontend.locators.appform.first_step import FirstStepElements
 from distribution_interface.frontend.test_data.appform_test_data import AppformTestData
 

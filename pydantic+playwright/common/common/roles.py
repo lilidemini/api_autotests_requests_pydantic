@@ -36,6 +36,8 @@ class Role(Enum):
     PARTNER_DIRECT_TRIAL = "Партнер Директа тестовый"
     PARTNER_YA_BROWSER_CASHBACK = "Партнер Кешбэка в Яндекс Браузере"
     PARTNER_YA_BROWSER_CASHBACK_TRIAL = "Партнер Кешбэка в Яндекс Браузере тестовый"
+    PARTNER_RSYA = "Партнер РСЯ"
+    PARTNER_RSYA_TRIAL = "Партнер РСЯ тестовый"
     SYSTEM_AUTODISTRIBUTION_PARTNER = "Партнёр Автодистрибуция"
 
     MANAGER_TAXI = "Менеджер Такси"
@@ -50,6 +52,7 @@ class Role(Enum):
     MANAGER_EDA = "Менеджер Еды"
     MANAGER_DIRECT = "Менеджер Директа"
     MANAGER_YA_BROWSER_CASHBACK = "Менеджер Кешбэка в Яндекс Браузере"
+    MANAGER_RSYA = "Менеджер РСЯ"
 
     ADMIN = "Администратор"
 

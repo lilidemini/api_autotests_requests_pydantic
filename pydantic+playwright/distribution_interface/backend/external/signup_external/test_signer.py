@@ -3,16 +3,16 @@ from http import HTTPStatus
 import allure
 import pytest
 
+from common.appform.constants import LegalForm
+from common.appform.helpers import AppFormBackend
+from common.appform.models import Signer
+from common.appform.test_data.states import AppFormState
 from common.common.base_enums import (
     FormType,
     StatusMessages,
 )
 from common.common.utills import generate_random_string
 
-from distribution_interface.backend.appform.constants import LegalForm
-from distribution_interface.backend.appform.helpers import AppFormBackend
-from distribution_interface.backend.appform.models import Signer
-from distribution_interface.backend.appform.test_data import AppFormState
 from distribution_interface.backend.external.constants import ErrorMessages
 from distribution_interface.backend.external.signup_external.helpers import SignupExternal
 

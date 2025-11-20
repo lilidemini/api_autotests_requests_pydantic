@@ -3,18 +3,18 @@ from http import HTTPStatus
 import allure
 import pytest
 
+from common.appform.constants import Errors
+from common.appform.test_data.form_types_data import FormTypesData
+from common.appform.test_data.states import States
+from common.appform.test_data.test_data import (
+    BOUND_STATUS,
+    UNBOUND_STATUS,
+)
 from common.common.base_enums import StatusMessages
 from common.common.roles import Role
 from common.services.test_data import Service
 from config import conf
 
-from distribution_interface.backend.appform.constants import Errors
-from distribution_interface.backend.appform.test_data import (
-    BOUND_STATUS,
-    UNBOUND_STATUS,
-    FormTypesData,
-    States,
-)
 from distribution_interface.backend.external.constants import ErrorMessages
 from distribution_interface.backend.external.signup_external.helpers import SignupExternal
 from distribution_interface.backend.external.signup_external.models import build_signup_type_body
@@ -103,7 +103,9 @@ def test_real_external_self_employed(
         form_type=FormTypesData.SELF_EMPLOYED_RU,
         first_name=test_user.FIRST_NAME,
         last_name=test_user.LAST_NAME,
+        patronym=test_user.PATRONYM,
         pass_number=test_user.PASSPORT,
+        birth_date=test_user.BIRTH_DATE,
     )
     signup_external.set_type(body=body)
     get_result = signup_external.get_self_employed()
@@ -128,7 +130,9 @@ def test_real_external_self_employed_wo_vertical(
         form_type=FormTypesData.SELF_EMPLOYED_RU,
         first_name=test_user.FIRST_NAME,
         last_name=test_user.LAST_NAME,
+        patronym=test_user.PATRONYM,
         pass_number=test_user.PASSPORT,
+        birth_date=test_user.BIRTH_DATE,
     )
     signup_external.set_type(body=body)
     get_result = signup_external.get_self_employed()

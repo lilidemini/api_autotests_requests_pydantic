@@ -2,6 +2,7 @@ from typing import Self
 
 import allure
 
+from common.common.base_enums import Platform
 from common.frontend.elements.base_element import expect
 from common.frontend.pages.onboarding_page import OnboardingPage
 from common.places.models import (
@@ -18,17 +19,15 @@ class PartnerBloggersOnboardingPage(OnboardingPage):
         self,
         page: Page,
         endpoint: str | None = None,
-        lang: str | None = None,
+        platform: Platform | None = None,
     ):
         self.endpoint = endpoint or "/v2/onboarding/"
         self.page = page
-        self.lang = lang or "ru"
-        super().__init__(
-            page=self.page,
-            lang=self.lang,
-        )
-        self.pb_elements = PartnerBloggersOnboardingElements(self)
-        self.test_data = PartnerBloggersOnboardingTestData().test_data
+        self.lang = "ru"
+        self.platform = platform or Platform.DESKTOP
+        super().__init__(page=self.page, lang=self.lang)
+        self.pb_elements = PartnerBloggersOnboardingElements(self, self.platform)
+        self.test_data = PartnerBloggersOnboardingTestData(self.platform).test_data
 
     @allure.step("Проверка заголовка страницы Онбординга")
     def check_title(self, place: EmptyPlaceStructure | PlacesStructure) -> Self:

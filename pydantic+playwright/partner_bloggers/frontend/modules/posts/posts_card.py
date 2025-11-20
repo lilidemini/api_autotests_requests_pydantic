@@ -8,7 +8,10 @@ from common.frontend.elements.base_element import (
 )
 from partner_bloggers.backend.posts.constants import PostStatus
 from partner_bloggers.frontend.locators.posts.posts_card import PostsCardElements
-from partner_bloggers.frontend.test_data.posts.post_card import PostCardTestData
+from partner_bloggers.frontend.test_data.posts.post_card import (
+    POST_URL,
+    PostCardTestData,
+)
 from partner_bloggers.frontend.test_data.posts.posts_test_data import PostsTestData
 
 FOUR_GOODS = 4
@@ -19,9 +22,9 @@ class PostsCard(BaseElement):
     def __init__(self, selector, parent):
         super().__init__(selector, parent)
         self.post_status = self.parent.post_status
-        self.test_data = PostsTestData().test_data
+        self.test_data = PostsTestData(self.parent.platform).test_data
         self.post_card = PostCardTestData(self.post_status).test_data
-        self.elements = PostsCardElements(self, self.post_status)
+        self.elements = PostsCardElements(self)
 
     @allure.step("Открыть детальную страницу поста")
     def open_post_details(self) -> Self:
@@ -36,10 +39,13 @@ class PostsCard(BaseElement):
                 expect(self.elements.open_post_link_btn).to_have_text(
                     self.test_data["open_post_link_btn"]
                 )
-            case PostStatus.APPROVED | PostStatus.IN_PROGRESS | PostStatus.REJECTED:
+            case PostStatus.APPROVED | PostStatus.IN_PROGRESS:
+                post_url = self.elements.post_definition_by_text.format_selector(
+                    text=POST_URL
+                ).text_content()
                 expect(self.elements.open_post_link_btn).to_be_enabled()
                 expect(self.elements.open_post_link_btn).to_have_attribute(
-                    name="href", value=self.elements.post_url.text_content()
+                    name="href", value=post_url
                 )
         return self
 
@@ -60,7 +66,7 @@ class PostsCard(BaseElement):
     @allure.step("Проверка элементов карточки поста в истории постов")
     def check_elements(self) -> Self:
         expect(self.elements.post_title).to_be_visible()
-        expect(self.elements.post_title).to_contain_text(self.test_data["post_id"])
+        expect(self.elements.post_title).to_contain_text(self.post_card.title)
         expect(self.elements.post_title_icon).to_have_attribute(
             name="data-icon", value=self.post_card.icon
         )

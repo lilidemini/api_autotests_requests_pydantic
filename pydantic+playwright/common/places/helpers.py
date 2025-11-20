@@ -279,8 +279,8 @@ class Places:
         assert place_info, f"Площадка c id={place_id} не найдена"
         if program:
             assert (
-            program in place_info.programs
-        ), f"Программа {program} не найдена у площадки с id={place_id}"
+                program in place_info.programs
+            ), f"Программа {program} не найдена у площадки с id={place_id}"
         return place_info
 
     @allure.step("Получение информации о месте регистрации площадки")

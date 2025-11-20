@@ -15,7 +15,7 @@ from common.registration.models import (
     TypePlace,
 )
 from common.services.test_data import Service
-from common.users.db_actions import User
+from common.users.db_actions import PartnerBloggersUser
 from conf_func import f_get_registered_user
 from partner_bloggers.backend.posts.constants import PostStatus
 from playwright.sync_api import (
@@ -119,7 +119,7 @@ def get_authorize_user_without_posts(
     context: BrowserContext,
     lang: str,
 ) -> tuple[str, ApiClient]:
-    login = User.get_user_without_post(service=Service.CPA)
+    login = PartnerBloggersUser.get_user_without_post(service=Service.CPA)
     if not login:
         pytest.skip("Не найден подходящий пользователь")
     set_browser_params(get_admin_client, context, lang)
@@ -134,7 +134,7 @@ def get_authorize_user_without_rejected_posts(
     post_status: PostStatus,
     type_place: TypePlace,
 ) -> tuple[str, ApiClient]:
-    login = User.get_user_without_rejected_post(
+    login = PartnerBloggersUser.get_user_without_rejected_post(
         service=Service.CPA, post_status=post_status, type_place=type_place
     )
     if not login:

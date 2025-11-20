@@ -9,11 +9,11 @@ from flaky import flaky
 from distribution_interface.frontend.pages.tools_page import ToolsPage
 
 
+@allure.id(858053)
+@allure.title("[UI] Проверка инструмента Ссылки от Яндекс Маркета на {lang} языке")
 @pytest.mark.parametrize("lang", ["ru", "en"])
 @pytest.mark.parametrize("additional_params", [dict()])
 @pytest.mark.parametrize(("services", "program"), [(Service.MARKET, "market_program")])
-@allure.severity(allure.severity_level.CRITICAL)
-@allure.title("[UI] Проверка инструмента Ссылки от Яндекс Маркета на {lang} языке")
 @flaky(max_runs=2)
 def test_market_link_widget_ui(
     get_user_with_empty_app_form, page, additional_params, lang, services, program
@@ -31,6 +31,7 @@ def test_market_link_widget_ui(
 
 @allure.id(817923)
 @allure.title("[UI] Проверка инструмента Генератор ссылки на установку приложения Яндекс Go на {lang} языке")
+@pytest.mark.xfail(reason="Функционал временно отключен со стороны Яндекс GO", strict=True)
 @pytest.mark.parametrize("lang", ["ru", "en"])
 @pytest.mark.parametrize(("additional_params", "services"), [(dict(), Service.TAXI)])
 @flaky(max_runs=2)

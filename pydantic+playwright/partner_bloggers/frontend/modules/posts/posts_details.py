@@ -2,6 +2,7 @@ from typing import Self
 
 import allure
 
+from common.common.base_enums import Platform
 from common.frontend.elements.base_element import (
     BaseElement,
     expect,
@@ -15,12 +16,13 @@ MAX_VISIBLE_IMAGES = 10
 
 
 class PostsDetails(BaseElement):
-    def __init__(self, selector, parent, post_status: PostStatus):
+    def __init__(self, selector, parent, post_status: PostStatus, platform: Platform):
         super().__init__(selector, parent)
         self.post_status = post_status
-        self.test_data = PostsTestData().test_data
+        self.platform = platform
+        self.test_data = PostsTestData(self.platform).test_data
         self.post_card = PostCardTestData(self.post_status).test_data
-        self.elements = PostsDetailsElements(self, self.post_status)
+        self.elements = PostsDetailsElements(self)
 
     @allure.step("Перейти в историю постов")
     def open_posts_history(self) -> Self:
@@ -87,6 +89,10 @@ class PostsDetails(BaseElement):
 
     @allure.step("Проверка превью поста на детальной странице поста")
     def check_preview(self) -> Self:
+        if self.platform == Platform.MOBILE:
+            self.elements.label_by_text.format_selector(
+                text=self.test_data["preview"]
+            ).click()
         expect(self.elements.preview_title).to_have_text(
             self.test_data["preview_title"]
         )
@@ -110,7 +116,12 @@ class PostsDetails(BaseElement):
         expect(self.elements.title).to_have_text(
             self.test_data["post_details_title"].format(place_name=place_name)
         )
-        self.elements.status_block.check_elements()
+        expect(self.elements.status_block).to_have_count(
+            self.test_data["status_block_count"]
+        )
+        status_blocks = self.elements.status_block.all_elements()
+        for block in status_blocks:
+            block.check_elements()
         expect(self.elements.post_link).to_have_count(links_count)
         expect(self.elements.post_link_input).to_have_count(links_count)
         self.check_images()

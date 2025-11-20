@@ -6,24 +6,16 @@ from common.frontend.elements.base_element import (
     BaseElement,
     expect,
 )
-from partner_bloggers.backend.posts.constants import (
-    LinkType,
-    ScenarioType,
-)
+from partner_bloggers.backend.posts.constants import ScenarioType
 from partner_bloggers.frontend.locators.posts.posts_add_items import PostsAddItemsElements
 from partner_bloggers.frontend.test_data.posts.add_items import AddItemsTestData
 
 
 class PostsAddItems(BaseElement):
-    def __init__(
-        self, selector, parent, scenario_type: ScenarioType, link_type: LinkType
-    ):
+    def __init__(self, selector, parent, scenario_type: ScenarioType):
         super().__init__(selector, parent)
-        self.link_type = link_type
         self.scenario_type = scenario_type
-        self.test_data = AddItemsTestData(
-            scenario_type=self.scenario_type, link_type=self.link_type
-        ).test_data
+        self.test_data = AddItemsTestData(scenario_type=self.scenario_type).test_data
         self.elements = PostsAddItemsElements(self)
 
     @allure.step("Выбрать категорию")

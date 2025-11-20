@@ -55,6 +55,7 @@ class Service(IntEnum):
     YA_BROWSER_CASHBACK = 150
     REALTY = 151
     RYTHM = 153
+    RSYA = 154
     NEW = -1
 
     @classmethod
@@ -75,6 +76,7 @@ class Service(IntEnum):
             cls.DIRECT,
             cls.YA_BROWSER_CASHBACK,
             cls.REALTY,
+            cls.RSYA,
         )
 
     @classmethod
@@ -309,11 +311,13 @@ class ServiceTitle(Enum):
         title="Предложения внешних рекламодателей",
         dative="Предложениям внешних рекламодателей",
         instrumental="Предложениями внешних рекламодателей",
+        prepositional="Предложениях внешних рекламодателей",
     )
     CPA_EN = ServiceTitleModel(
         title="Offers from external advertisers",
         dative="Offers from external advertisers",
         instrumental="Offers from external advertisers",
+        prepositional="Offers from external advertisers",
     )
     MARKET_FOR_BUSINESS_RU = ServiceTitleModel(
         title="Яндекс Маркет для бизнеса",
@@ -377,6 +381,16 @@ class ServiceTitle(Enum):
         title="External product offers for Yandex Rythm",
         dative="External product offers for Yandex Rythm",
         instrumental="External product offers for Yandex Rythm",
+    )
+    RSYA_RU = ServiceTitleModel(
+        title="Рекламная сеть Яндекса",
+        dative="Рекламной сети Яндекса",
+        instrumental="Рекламной сетью Яндекса",
+    )
+    RSYA_EN = ServiceTitleModel(
+        title="Yandex Advertising Network",
+        dative="Yandex Advertising Network",
+        instrumental="Yandex Advertising Network",
     )
 
     @classmethod
@@ -483,6 +497,11 @@ class ServiceCondition(Enum):
         work_with_non_resident=False,
     )
     RYTHM = ServiceConditionModel(
+        form_types=[FormType.SELF_EMPLOYED, FormType.LEGAL_ENTITY],
+        work_with_resident=True,
+        work_with_non_resident=False,
+    )
+    RSYA = ServiceConditionModel(
         form_types=[FormType.SELF_EMPLOYED, FormType.LEGAL_ENTITY],
         work_with_resident=True,
         work_with_non_resident=False,

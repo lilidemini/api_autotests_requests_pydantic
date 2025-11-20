@@ -2,6 +2,7 @@ from typing import Self
 
 import allure
 
+from common.common.base_enums import Platform
 from common.frontend.elements.base_element import expect
 from common.frontend.pages.places_page import PlacesPage
 from common.registration.models import TypePlace
@@ -13,12 +14,13 @@ from playwright.sync_api import Page
 
 class PartnerBloggersPlacesPage(PlacesPage):
     def __init__(
-        self, page: Page, type_place: TypePlace, place, lang: str | None = None
+        self, page: Page, type_place: TypePlace, place, platform: Platform
     ) -> None:
         self.page = page
         self.place = place
-        self.lang = lang or "ru"
         self.type_place = type_place
+        self.platform = platform
+        self.lang = "ru"
         self.pb_elements = PartnerBloggersPlaceElements(self)
         self.last_created_place_link = None
         super().__init__(page=self.page, place=self.page, lang=self.lang)

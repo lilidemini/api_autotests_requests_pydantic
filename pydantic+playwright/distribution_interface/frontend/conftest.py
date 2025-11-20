@@ -2,6 +2,7 @@ import allure
 import playwright
 import pytest
 
+from common.appform.test_data.states import AppFormState
 from common.common.api_client import ApiClient
 from common.common.base_enums import (
     FormType,
@@ -23,7 +24,6 @@ from conf_func import f_process_moderation_and_review
 from config import conf
 from playwright.sync_api import BrowserContext
 
-from distribution_interface.backend.appform.test_data import AppFormState
 
 
 @pytest.fixture

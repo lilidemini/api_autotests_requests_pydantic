@@ -1,11 +1,11 @@
 import allure
 
+from common.appform.test_data.test_data import SNILS
 from common.frontend.elements.base_element import (
     BaseElement,
     expect,
 )
 
-from distribution_interface.backend.appform.test_data import SNILS
 from distribution_interface.frontend.locators.appform.snils_step import SnilsStepElements
 from distribution_interface.frontend.test_data.appform_test_data import (
     PFRF_LINK,

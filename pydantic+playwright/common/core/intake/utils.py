@@ -1,5 +1,6 @@
 from dataclasses import fields
 
+from common.appform.test_data.test_data import RESIDENT_COUNTRY
 from common.common.db_client import DbClient
 from common.core.intake.test_data import (
     MONEY_METRIC_MULTIPLIER,
@@ -7,8 +8,6 @@ from common.core.intake.test_data import (
     TravelOrderStatus,
 )
 from common.pg_queries.queries import ClidsQueries
-
-from distribution_interface.backend.appform.test_data import RESIDENT_COUNTRY
 
 
 def get_float_field_type_value(value):

@@ -1,6 +1,7 @@
 import allure
 
 from common.appform.test_data.form_types_data import FormTypesData
+from common.common.api_client import ApiClient
 from common.common.base_models import PassportUserStructure
 from common.common.db_client import DbClient
 from common.common.waiters import (
@@ -17,10 +18,7 @@ from common.services.test_data import Service
 from common.users.db_actions import PartnerBloggersUser
 from common.users.test_data import get_fake_login_user
 from conf_func import f_get_client_with_new_user
-from partner_bloggers.conf_func import (
-    f_approve_place,
-    f_fill_signup_form,
-)
+from partner_bloggers.conf_func import f_get_user_with_processed_offer_documents
 
 
 class PartnerBloggersRegistration(Registration):
@@ -45,25 +43,23 @@ class PartnerBloggersRegistration(Registration):
 
 
 class ReferralRegistration(PartnerBloggersRegistration):
-    @allure.step("Регистрация пользователя по реферальной программе")
-    def create_referral_user(
+    @allure.step(
+        "Получение пользователя с выполненными условиями реферальной программы"
+    )
+    def create_user_with_referral_conditions(
         self, clid: int, form_type: FormTypesData
-    ) -> PassportUserStructure:
-        api, referral = f_get_client_with_new_user()
+    ) -> tuple[ApiClient, PassportUserStructure]:
+        api_client, user = f_get_client_with_new_user()
         additional_params = dict(
             referrer=f"{Service.CPA.name.lower()}?clid={clid}",
             type_place=TypePlace.VK_GROUP,
         )
-        f_approve_place(
-            api_client=api, user=referral, service=Service.CPA, **additional_params
-        )
-        f_fill_signup_form(
-            api_client=api,
-            user=referral,
-            service=Service.CPA,
+        return f_get_user_with_processed_offer_documents(
+            api_client=api_client,
+            user=user,
             form_type=form_type,
+            **additional_params,
         )
-        return referral
 
     @staticmethod
     @allure.step("Получение клида реферера из БД")
@@ -96,7 +92,9 @@ class ReferralRegistration(PartnerBloggersRegistration):
     def verify_referral_registration(
         self, clid: int, form_type: FormTypesData, *, is_fraud: bool
     ) -> None:
-        referral = self.create_referral_user(clid=clid, form_type=form_type)
+        _, referral = self.create_user_with_referral_conditions(
+            clid=clid, form_type=form_type
+        )
         assert clid == self.get_referrer_clid(
             referral=referral
         ), "Не совпадает клид реферальной регистрации"

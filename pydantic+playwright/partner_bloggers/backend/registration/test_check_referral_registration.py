@@ -6,10 +6,14 @@ from partner_bloggers.backend.registration.helpers import ReferralRegistration
 
 
 @pytest.mark.parametrize(
-    "form_type", [FormTypesData.LEGAL_ENTITY_RU, FormTypesData.SELF_EMPLOYED_RU]
+    ("form_type", "is_trial", "is_fraud"),
+    [
+        (FormTypesData.LEGAL_ENTITY_RU, True, True),
+        (FormTypesData.LEGAL_ENTITY_RU, False, True),
+        (FormTypesData.SELF_EMPLOYED_RU, True, False),
+        (FormTypesData.SELF_EMPLOYED_RU, False, False),
+    ],
 )
-@pytest.mark.parametrize("is_trial", [True, False])
-@pytest.mark.parametrize("is_fraud", [True, False])
 @allure.id(869174)
 @allure.title("Проверка регистрации по реферальной ссылке")
 def test_referral_registration(

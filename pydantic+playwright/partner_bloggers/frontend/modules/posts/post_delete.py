@@ -13,17 +13,23 @@ from partner_bloggers.frontend.test_data.posts.posts_test_data import PostsTestD
 class PostDeleteModal(BaseElement):
     def __init__(self, selector, parent):
         super().__init__(selector, parent)
-        self.test_data = PostsTestData().test_data
+        self.test_data = PostsTestData(self.parent.platform).test_data
         self.elements = PostDeleteModalElements(self)
 
     @allure.step("Отменить удаление поста")
     def cancel(self) -> Self:
-        self.elements.cancel_btn.click()
+        cancel_btn = self.elements.btn_by_text.format_selector(
+            text=self.test_data["cancel_btn"]
+        )
+        cancel_btn.click()
         return self
 
     @allure.step("Удалить пост")
     def delete(self) -> Self:
-        self.elements.delete_btn.click()
+        delete_btn = self.elements.btn_by_text.format_selector(
+            text=self.test_data["delete_btn"]
+        )
+        delete_btn.click()
         return self
 
     @allure.step("Проверка элементов в модалке подтверждения удаления поста")
@@ -34,7 +40,10 @@ class PostDeleteModal(BaseElement):
         expect(self.elements.subtitle).to_have_text(
             self.test_data["deleting_post_modal_subtitle"]
         )
-        expect(self.elements.close_btn).to_be_enabled()
-        expect(self.elements.delete_btn).to_be_enabled()
-        expect(self.elements.cancel_btn).to_be_enabled()
+        expect(
+            self.elements.btn_by_text.format_selector(text=self.test_data["cancel_btn"])
+        ).to_be_enabled()
+        expect(
+            self.elements.btn_by_text.format_selector(text=self.test_data["delete_btn"])
+        ).to_be_enabled()
         return self

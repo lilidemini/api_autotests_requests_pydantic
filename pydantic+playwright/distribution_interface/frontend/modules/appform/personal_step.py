@@ -2,12 +2,12 @@ from datetime import datetime
 
 import allure
 
+from common.appform.models import Personal
 from common.frontend.elements.base_element import (
     BaseElement,
     expect,
 )
 
-from distribution_interface.backend.appform.models import Personal
 from distribution_interface.frontend.elements.simple.field_with_label import FieldWithLabel
 from distribution_interface.frontend.locators.appform.personal_step import PersonalStepElements
 from distribution_interface.frontend.test_data.appform_test_data import (

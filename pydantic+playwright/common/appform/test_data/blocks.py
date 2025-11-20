@@ -17,7 +17,6 @@ from common.appform.test_data.test_data import INDIVIDUAL_INN
 
 class BlocksRU(Enum):
     LEGAL_ENTITY = LegalEntity(
-        vat_rate=3,
         possible_legal_forms=[
             LegalForm(id=1, label="ООО", slug="llc"),
             LegalForm(id=2, label="АО", slug="jsc"),
@@ -92,7 +91,6 @@ class BlocksRU(Enum):
 
 class BlocksEN(Enum):
     LEGAL_ENTITY = LegalEntity(
-        vat_rate=3,
         possible_legal_forms=[
             LegalForm(id=1, label="LLC", slug="llc"),
             LegalForm(id=2, label="JSC", slug="jsc"),
